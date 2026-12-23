@@ -1,6 +1,4 @@
-// =============================
 // 👋 歓迎メッセージと自動ロール
-// =============================
 import {
   ChannelType,
   type ChatInputCommandInteraction,
@@ -16,12 +14,10 @@ import {
 } from "./embeds.js";
 import { logger } from "../platform/logger.js";
 
-// ------------------------------------------------------------
 // 👋 ウェルカムメッセージ
 // 📝 テンプレートを実際の文言に展開する。使えるプレースホルダ:
 // {user}（メンション）{server}（サーバー名）{count}（メンバー数）。
 // テンプレート未設定・空白だけの場合は既定文を使う
-// ------------------------------------------------------------
 export function renderWelcomeMessage(
   template: string | null,
   member: GuildMember,
@@ -35,9 +31,7 @@ export function renderWelcomeMessage(
     .replaceAll("{count}", String(member.guild.memberCount));
 }
 
-// ------------------------------------------------------------
 // 📨 歓迎チャンネルが設定されていれば、参加時に歓迎メッセージを送る
-// ------------------------------------------------------------
 export async function sendWelcome(
   member: GuildMember,
   store: MabusabaStore,
@@ -65,18 +59,14 @@ export async function sendWelcome(
   await channel.send({ embeds: [embed] }).catch(() => undefined);
 }
 
-// ------------------------------------------------------------
 // 🎭 自動ロール
 // 📌 ギルドごとの自動ロールの上限（一覧が際限なく伸びないように）
-// ------------------------------------------------------------
 export const MAX_AUTOROLES = 10;
 
-// ------------------------------------------------------------
 // 🎭 参加時に自動ロールを付与する。失敗（権限不足・役職の階層）は
 // ログに残すだけで投げない — ロールを付けられなかったことを理由に
 // 参加処理自体を失敗させてはいけない。まず一括付与を試し、失敗
 // したら1件ずつ再試行して、悪いロールが他を巻き込まないようにする
-// ------------------------------------------------------------
 export async function applyAutorole(
   member: GuildMember,
   store: MabusabaStore,
@@ -87,9 +77,7 @@ export async function applyAutorole(
     await member.roles.add(roleIds);
     return;
   } catch {
-    // ----------------------------------------
     // 📌 ここへ来たら下の1件ずつの再試行に進む
-    // ----------------------------------------
   }
   for (const roleId of roleIds) {
     try {
@@ -103,9 +91,7 @@ export async function applyAutorole(
   }
 }
 
-// ---------------------------
-// ⌨️ コマンド処理（/welcome）
-// ---------------------------
+// 🤖 ⌨️ コマンド処理（/welcome）
 export async function handleWelcomeCommand(
   interaction: ChatInputCommandInteraction,
   store: MabusabaStore,
@@ -178,14 +164,10 @@ export async function handleWelcomeCommand(
     );
     return;
   }
-  // ------------------------------------------------------
   // 📌 set — channel（必須）が message（任意）より前に来る
-  // ------------------------------------------------------
   const channel = interaction.options.getChannel("channel", true);
-  // ------------------------------------------------------------
   // 📌 空白だけの文言は表示時に既定文になる。`show` で空白が表示
   // されないよう、未設定として保存する
-  // ------------------------------------------------------------
   const message = interaction.options.getString("message")?.trim() || null;
   store.setWelcome(guildId, channel.id, message);
   await replyEmbed(
@@ -196,9 +178,7 @@ export async function handleWelcomeCommand(
   );
 }
 
-// ----------------------------
-// ⌨️ コマンド処理（/autorole）
-// ----------------------------
+// 🤖 ⌨️ コマンド処理（/autorole）
 export async function handleAutoroleCommand(
   interaction: ChatInputCommandInteraction,
   store: MabusabaStore,
@@ -255,15 +235,11 @@ export async function handleAutoroleCommand(
     );
     return;
   }
-  // ------------------------------------------------------------
   // 📌 set — 追加式: 実行のたびに1件ずつ増え、既存の設定は消えない。
   // 複数の役職はコマンドを繰り返して設定する
-  // ------------------------------------------------------------
   const role = interaction.options.getRole("role", true);
-  // ------------------------------------------------------------
   // 📌 @everyone と連携サービス管理の役職はメンバーへ付与できない。
   // ここで受け付けても参加時に失敗するだけなので弾く
-  // ------------------------------------------------------------
   if (role.id === guildId || role.managed) {
     await replyEmbed(
       interaction,

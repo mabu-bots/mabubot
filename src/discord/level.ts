@@ -1,6 +1,4 @@
-// =========================
 // 📊 XP・レベル・報酬ロール
-// =========================
 import type {
   ChatInputCommandInteraction,
   Client,
@@ -18,20 +16,16 @@ import {
 import { levelFromTotalXp, totalXpForLevel } from "../domain/util.js";
 import { logger } from "../platform/logger.js";
 
-// --------------------------------------------------------
 // 📈 XP の定数と付与
 // 📌 メッセージ1件でもらえる XP の範囲と、そのクールダウン
-// --------------------------------------------------------
 export const XP_PER_MESSAGE_MIN = 15;
 export const XP_PER_MESSAGE_MAX = 25;
 export const XP_COOLDOWN_MS = 60_000;
 
-// ------------------------------------------------------------
 // 📈 XP を与え、レベルアップ（お祝い＋報酬ロール）まで処理して新しい
 // レベル情報を返す。メッセージ XP とゲーム勝利の両方から使う。
 // `touchCooldown: false`（ゲーム勝利）は、メッセージ XP の
 // クールダウンをリセットせずに XP を与える
-// ------------------------------------------------------------
 export async function awardXp(
   client: Client,
   store: MabusabaStore,
@@ -52,12 +46,10 @@ export async function awardXp(
   if (newLevel <= oldLevel) {
     return { leveledUp: false, oldLevel, newLevel, totalXp: after.xp };
   }
-  // ------------------------------------------------------------
   // 🎁 今回またいだレベルの報酬ロールをすべて付与する。お祝いに
   // 載せるのは実際に付与できたロールだけ — 以前は、メンバーの
   // 取得やロール付与が失敗しても（階層など）設定済みの全ロールを
   // 「付与しました」と表示していた
-  // ------------------------------------------------------------
   const rewards = store
     .getLevelRewards(guild.id)
     .filter((r) => r.level > oldLevel && r.level <= newLevel);
@@ -87,10 +79,8 @@ export async function awardXp(
   return { leveledUp: true, oldLevel, newLevel, totalXp: after.xp };
 }
 
-// --------------------------
 // 📊 レベル表示ヘルパー
 // 📶 進捗バー（▰▱ の10マス）
-// --------------------------
 function progressBar(into: number, needed: number, width = 10): string {
   const filled = Math.round((into / needed) * width);
   return (
@@ -99,9 +89,7 @@ function progressBar(into: number, needed: number, width = 10): string {
   );
 }
 
-// ------------------------
-// ⌨️ コマンド処理（/rank）
-// ------------------------
+// 🤖 ⌨️ コマンド処理（/rank）
 export async function handleRankCommand(
   interaction: ChatInputCommandInteraction,
   store: MabusabaStore,
@@ -136,9 +124,7 @@ export async function handleRankCommand(
   );
 }
 
-// -------------------------------
-// ⌨️ コマンド処理（/leaderboard）
-// -------------------------------
+// 🤖 ⌨️ コマンド処理（/leaderboard）
 export async function handleLeaderboardCommand(
   interaction: ChatInputCommandInteraction,
   store: MabusabaStore,
@@ -178,9 +164,7 @@ export async function handleLeaderboardCommand(
   );
 }
 
-// --------------------------------
-// ⌨️ コマンド処理（/level reward）
-// --------------------------------
+// 🤖 ⌨️ コマンド処理（/level reward）
 export async function handleLevelCommand(
   interaction: ChatInputCommandInteraction,
   store: MabusabaStore,
@@ -205,9 +189,7 @@ export async function handleLevelCommand(
     );
     return;
   }
-  // -------------------------------------------------
   // 📌 reward グループには add / list / remove がある
-  // -------------------------------------------------
 
   const rewardSub = interaction.options.getSubcommand(true);
   if (rewardSub === "list") {
@@ -238,15 +220,11 @@ export async function handleLevelCommand(
     );
     return;
   }
-  // -------------------------------------------------
   // 📌 add — level（必須）が role（必須）より前に来る
-  // -------------------------------------------------
   const level = interaction.options.getInteger("level", true);
   const role = interaction.options.getRole("role", true);
-  // ------------------------------------------------------------
   // 📌 @everyone と連携サービス管理の役職はメンバーへ付与できない。
   // ここで受け付けてもレベルアップ時に失敗するだけなので弾く
-  // ------------------------------------------------------------
   if (role.id === guildId || role.managed) {
     await replyEmbed(
       interaction,

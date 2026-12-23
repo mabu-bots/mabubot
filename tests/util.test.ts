@@ -1,6 +1,4 @@
-// ============================================================
 // 🧪 テスト: ユーティリティ（XP計算・期間/時刻パース・ゲーム）
-// ============================================================
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -20,16 +18,12 @@ import {
   NUMBER_GAME_XP_COOLDOWN_MS,
 } from "../src/discord/games.js";
 
-// ---------------------------------------------------
 // 📌 固定の「現在」: 2026-11-14 12:00 JST = 03:00 UTC
-// ---------------------------------------------------
 const NOW = Date.UTC(2026, 10, 14, 3, 0, 0);
 const jst = (h: number, m = 0, day = 14): number =>
   Date.UTC(2026, 10, day, h - 9, m, 0);
 
-// ------------------
 // 📊 XP・レベル
-// ------------------
 describe("XP / levels", () => {
   it("xpForLevel matches 5n^2 + 50n + 100", () => {
     assert.equal(xpForLevel(0), 100);
@@ -87,9 +81,7 @@ describe("XP / levels", () => {
   });
 });
 
-// ------------------
-// ⏳ parseDurationMs
-// ------------------
+// 📌 ⏳ parseDurationMs
 describe("parseDurationMs", () => {
   it("parses English and Japanese units", () => {
     assert.equal(parseDurationMs("10m"), 600_000);
@@ -115,9 +107,7 @@ describe("parseDurationMs", () => {
   });
 });
 
-// ------------------
 // 📅 parseTimeInput
-// ------------------
 describe("parseTimeInput (future, JST)", () => {
   it("parses relative future times", () => {
     assert.equal(parseTimeInput("30分後", NOW), NOW + 1_800_000);
@@ -169,9 +159,7 @@ describe("parseTimeInput (future, JST)", () => {
   });
 });
 
-// ------------------
 // 🆔 generateId
-// ------------------
 describe("generateId", () => {
   it("produces unique ids", () => {
     const ids = new Set(Array.from({ length: 1000 }, () => generateId()));
@@ -179,9 +167,7 @@ describe("generateId", () => {
   });
 });
 
-// -----------------------
 // 📝 joinLinesWithinLimit
-// -----------------------
 describe("joinLinesWithinLimit", () => {
   it("keeps short lists intact and truncates long ones", () => {
     assert.deepEqual(joinLinesWithinLimit(["a", "b"], 100), {
@@ -195,9 +181,7 @@ describe("joinLinesWithinLimit", () => {
   });
 });
 
-// -------------------------
 // 🔢 数当てゲームの有効期限
-// -------------------------
 describe("number game expiry", () => {
   it("expires games older than the TTL", () => {
     const game = { answer: 42, attempts: 0, maxAttempts: 10, startedAtMs: NOW };
@@ -206,9 +190,7 @@ describe("number game expiry", () => {
   });
 });
 
-// ------------------
 // ✊ じゃんけん
-// ------------------
 describe("janken", () => {
   it("goo beats choki, loses to paa, draws itself", () => {
     assert.equal(jankenWinner("goo", "choki"), "win");
@@ -219,9 +201,7 @@ describe("janken", () => {
   });
 });
 
-// ---------------------------------------------
-// ⏳ 数当てゲームXPのクールダウン（純粋関数分）
-// ---------------------------------------------
+// 🔧 ⏳ 数当てゲームXPのクールダウン（純粋関数分）
 describe("number game XP cooldown", () => {
   it("is 10 minutes and available when never awarded", () => {
     assert.equal(NUMBER_GAME_XP_COOLDOWN_MS, 10 * 60_000);
@@ -229,23 +209,17 @@ describe("number game XP cooldown", () => {
   });
 
   it("blocks re-award until 10 minutes have passed", () => {
-    // -----------------------------------
     // 📌 付与直後: クールダウン全量が残る
-    // -----------------------------------
     assert.equal(
       numberGameXpCooldownRemainingMs(NOW, NOW),
       NUMBER_GAME_XP_COOLDOWN_MS,
     );
-    // ------------------
     // 📌 4分後: 6分残る
-    // ------------------
     assert.equal(
       numberGameXpCooldownRemainingMs(NOW, NOW + 4 * 60_000),
       6 * 60_000,
     );
-    // -----------------------------------------
     // 📌 ちょうど境界と、その先: 再び付与できる
-    // -----------------------------------------
     assert.equal(
       numberGameXpCooldownRemainingMs(NOW, NOW + NUMBER_GAME_XP_COOLDOWN_MS),
       0,

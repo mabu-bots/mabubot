@@ -1,6 +1,4 @@
-// ===============================
 // 🧪 テスト: READY ウォッチドッグ
-// ===============================
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ReadyWatchdog } from "../src/domain/watchdog.js";

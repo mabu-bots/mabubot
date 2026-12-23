@@ -1,8 +1,6 @@
-// ------------------------------------------------------------
-// Structured logger. One JSON object per line; LOG_LEVEL filters output.
+// 📌 Structured logger. One JSON object per line; LOG_LEVEL filters output.
 // Kept dependency-free and config-free so any layer may import it without
 // triggering full environment validation (tests import feature modules).
-// ------------------------------------------------------------
 export type LogLevel = "debug" | "info" | "warn" | "error";
 
 const ORDER: Record<LogLevel, number> = {

@@ -1,8 +1,6 @@
-// ------------------------------------------------------------
-// SQLite row shapes shared by the platform store and domain logic.
+// 🗄️ SQLite row shapes shared by the platform store and domain logic.
 // Table/column names are unchanged from the previous version, so an
 // existing production database opens unconverted.
-// ------------------------------------------------------------
 
 export interface WelcomeRow {
   guild_id: string;
@@ -10,9 +8,7 @@ export interface WelcomeRow {
   message: string | null;
 }
 
-// ------------------------
 // 📊 ユーザーの XP・レベル
-// ------------------------
 export interface XpRow {
   guild_id: string;
   user_id: string;
@@ -21,18 +17,14 @@ export interface XpRow {
   last_xp_at_ms: number;
 }
 
-// -------------------
 // 🎁 レベル報酬ロール
-// -------------------
 export interface LevelRewardRow {
   guild_id: string;
   level: number;
   role_id: string;
 }
 
-// ------------------
 // ⚠️ 警告レコード
-// ------------------
 export interface WarnRow {
   id: number;
   guild_id: string;
@@ -42,9 +34,7 @@ export interface WarnRow {
   created_at_ms: number;
 }
 
-// ------------------------------------------------------------
 // 🗳️ 投票（options は DB 上 JSON 文字列、読み出し時に配列へ戻す）
-// ------------------------------------------------------------
 export interface PollRow {
   id: string;
   guild_id: string;
@@ -57,9 +47,7 @@ export interface PollRow {
   closed: number;
 }
 
-// ------------------
 // 📣 募集
-// ------------------
 export interface RecruitRow {
   id: string;
   guild_id: string;
@@ -73,9 +61,7 @@ export interface RecruitRow {
   closed: number;
 }
 
-// ------------------
-// ⏰ タイマー
-// ------------------
+// 🕐 ⏰ タイマー
 export interface TimerRow {
   id: string;
   guild_id: string;

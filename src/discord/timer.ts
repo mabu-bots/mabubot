@@ -1,6 +1,4 @@
-// =====================================================
-// ⏰ タイマー（リマインダー・再起動後の再スケジュール）
-// =====================================================
+// 🕐 ⏰ タイマー（リマインダー・再起動後の再スケジュール）
 import type { ChatInputCommandInteraction, Client } from "discord.js";
 import type { MabusabaStore, TimerRow } from "../platform/store.js";
 import {
@@ -18,15 +16,11 @@ import {
   relativeTimestamp,
 } from "../domain/util.js";
 
-// -------------------------------
 // 🔔 タイマーの発火とスケジュール
-// -------------------------------
 const timerHandles = new Map<string, NodeJS.Timeout>();
 
-// ------------------------------------------------------------
 // 🔔 タイマーを鳴らす: 元のチャンネルでメンションし、行を削除して
 // 二度鳴らないようにする
-// ------------------------------------------------------------
 export async function fireTimer(
   client: Client,
   store: MabusabaStore,
@@ -37,10 +31,8 @@ export async function fireTimer(
   const channel = await client.channels
     .fetch(timer.channel_id)
     .catch(() => null);
-  // ------------------------------------------------------------
   // 📌 タイマーはスレッドからも設定できる。GuildText に限定すると
   // そのタイマーは鳴らずに黙って消えていた
-  // ------------------------------------------------------------
   if (!channel || !channel.isTextBased() || !channel.isSendable()) return;
   const embed = buildEmbed(
     "⏰ タイマーが鳴りました！",
@@ -52,9 +44,7 @@ export async function fireTimer(
     .catch(() => undefined);
 }
 
-// -----------------------------------------------------
-// ⏰ タイマーのスケジュール（期限切れなら即座に鳴らす）
-// -----------------------------------------------------
+// 🕐 ⏰ タイマーのスケジュール（期限切れなら即座に鳴らす）
 export function scheduleTimer(
   client: Client,
   store: MabusabaStore,
@@ -74,18 +64,14 @@ export function scheduleTimer(
   timerHandles.set(timer.id, handle);
 }
 
-// ------------------------------------------------------------
 // 🔄 起動時に保留中のタイマーをすべて再スケジュールし、再起動で
 // 失われないようにする。期限切れのものは scheduleTimer 経由で
 // すぐに鳴る
-// ------------------------------------------------------------
 export function rescheduleTimers(client: Client, store: MabusabaStore): void {
   for (const timer of store.listTimers()) scheduleTimer(client, store, timer);
 }
 
-// -------------------------
-// ⌨️ コマンド処理（/timer）
-// -------------------------
+// 🤖 ⌨️ コマンド処理（/timer）
 export async function handleTimerCommand(
   interaction: ChatInputCommandInteraction,
   client: Client,
@@ -103,9 +89,7 @@ export async function handleTimerCommand(
   }
   const sub = interaction.options.getSubcommand();
 
-  // ------------------
-  // 一覧
-  // ------------------
+  // 📌 一覧
   if (sub === "list") {
     const timers = store.listTimers(guildId);
     if (!timers.length) {
@@ -120,9 +104,7 @@ export async function handleTimerCommand(
       (t) =>
         `\`${t.id}\`　${discordTimestamp(t.fires_at_ms)}（${relativeTimestamp(t.fires_at_ms)}）\n　<@${t.user_id}>：${t.message}`,
     );
-    // -----------------------------------------------------------
     // 📌 タイマーが多いと埋め込みの4096文字上限を超えるため収める
-    // -----------------------------------------------------------
     const { text, omitted } = joinLinesWithinLimit(lines);
     await replyEmbed(
       interaction,
@@ -132,9 +114,7 @@ export async function handleTimerCommand(
     return;
   }
 
-  // ------------------
-  // キャンセル
-  // ------------------
+  // 📌 キャンセル
   if (sub === "cancel") {
     const id = interaction.options.getString("id", true).trim();
     const timer = store.getTimer(id);
@@ -147,10 +127,8 @@ export async function handleTimerCommand(
       );
       return;
     }
-    // ------------------------------------------------------------
     // 📌 キャンセルできるのは設定した本人だけ。ID は /timer list で
     // 全員に見えるため、以前は誰でも他人のリマインダーを消せた
-    // ------------------------------------------------------------
     if (timer.user_id !== interaction.user.id) {
       await replyEmbed(
         interaction,
@@ -172,10 +150,8 @@ export async function handleTimerCommand(
     );
     return;
   }
-  // ------------------------------------------------------
-  // 設定
+  // ⚙️ 設定
   // 📌 set — minutes（必須）が message（必須）より前に来る
-  // ------------------------------------------------------
   const minutes = interaction.options.getInteger("minutes", true);
   const message = interaction.options.getString("message", true).trim();
   const id = generateId();

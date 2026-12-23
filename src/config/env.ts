@@ -1,20 +1,16 @@
-// ------------------------------------------------------------
-// Environment parsing and validation. This is the only module that reads
+// 📌 Environment parsing and validation. This is the only module that reads
 // process.env for application settings (the logger reads LOG_LEVEL itself
 // so importing it never triggers validation).
 //
-// Safe defaults: privileged intents and moderation are explicit opt-in.
+// 🏗️ Safe defaults: privileged intents and moderation are explicit opt-in.
 // A deployment migrating from the previous version must set
 // ENABLE_GUILD_MEMBERS_INTENT, ENABLE_MESSAGE_CONTENT_INTENT and
 // MODERATION_ENABLED to true to keep the previous behaviour (see README).
-// ------------------------------------------------------------
 
 export interface AppConfig {
   discordToken: string;
   discordApplicationId: string;
-  // ------------------------------------------------------------
-  // Guilds whose guild-scoped commands clear:commands also deletes.
-  // ------------------------------------------------------------
+  // 🎨 Guilds whose guild-scoped commands clear:commands also deletes.
   discordGuildIds: string[];
   dataDir: string;
   logLevel: "debug" | "info" | "warn" | "error";
@@ -41,10 +37,8 @@ const KNOWN_KEYS = new Set([
   "MODERATION_ENABLED",
 ]);
 
-// ------------------------------------------------------------
-// Keys with these prefixes that are not known are almost certainly typos
+// 📌 Keys with these prefixes that are not known are almost certainly typos
 // (e.g. MODERATION_ENABLE). Unrelated process environment is ignored.
-// ------------------------------------------------------------
 const WATCHED_PREFIXES = [
   "DISCORD_",
   "DATA_",
@@ -99,10 +93,8 @@ export function parseConfig(env: NodeJS.ProcessEnv): AppConfig {
     );
   }
 
-  // -----------------------------------------------------------
-  // DISCORD_GUILD_IDS (comma separated) with the older singular
+  // 🤖 DISCORD_GUILD_IDS (comma separated) with the older singular
   // DISCORD_GUILD_ID as fallback, as before.
-  // -----------------------------------------------------------
   const guildIds = [
     ...new Set(
       (env.DISCORD_GUILD_IDS ?? env.DISCORD_GUILD_ID ?? "")
@@ -143,17 +135,13 @@ export function parseConfig(env: NodeJS.ProcessEnv): AppConfig {
 
 let cached: AppConfig | null = null;
 
-// --------------------------------------------------
-// Process-wide config, parsed once from process.env.
-// --------------------------------------------------
+// ⚙️ Process-wide config, parsed once from process.env.
 export function getConfig(): AppConfig {
   cached ??= parseConfig(process.env);
   return cached;
 }
 
-// ------------------------------------------------------------
-// Fail fast with an actionable message when a required value is missing.
-// ------------------------------------------------------------
+// 🎨 Fail fast with an actionable message when a required value is missing.
 export function requireConfig(
   config: AppConfig,
   keys: Array<"discordToken" | "discordApplicationId">,

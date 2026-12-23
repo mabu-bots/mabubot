@@ -1,9 +1,7 @@
-// ------------------------------------------------------------
-// Composition root: config -> store -> client -> handlers. No feature
+// ⚙️ Composition root: config -> store -> client -> handlers. No feature
 // logic lives here. Command registration is NOT done at startup; only
 // `npm run sync:commands` registers commands (overwrite sync), so a
 // restart never resurrects commands that were deliberately removed.
-// ------------------------------------------------------------
 import { Client, GatewayIntentBits, Partials } from "discord.js";
 import { ConfigError, getConfig, requireConfig } from "./config/env.js";
 import { MabusabaStore } from "./platform/store.js";
@@ -32,10 +30,8 @@ function main(): void {
 
   const store = new MabusabaStore(config.dataDir);
 
-  // ------------------------------------------------------------
-  // Privileged intents are opt-in (see config/env.ts). GuildVoiceStates
+  // ⚙️ Privileged intents are opt-in (see config/env.ts). GuildVoiceStates
   // from the previous version was dropped: no feature uses voice state.
-  // ------------------------------------------------------------
   const intents = [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages];
   if (config.enableGuildMembersIntent) {
     intents.push(GatewayIntentBits.GuildMembers);
@@ -139,9 +135,7 @@ function main(): void {
           process.exit(0);
         }
       });
-    // ---------------------------------------------------------
-    // Never hang a supervisor restart on a stuck gateway close.
-    // ---------------------------------------------------------
+    // 📌 Never hang a supervisor restart on a stuck gateway close.
     setTimeout(() => process.exit(0), 5000).unref();
   };
   process.on("SIGINT", () => shutdown("SIGINT"));

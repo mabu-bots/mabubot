@@ -1,13 +1,11 @@
 #!/usr/bin/env node
-// ----------------------------------------------------------
-// Layer boundary check.
+// 📌 Layer boundary check.
 // config   -> node builtins only
 // domain   -> node builtins only (pure logic, no discord.js)
 // platform -> config, domain (no discord.js)
 // discord  -> config, domain, platform, discord
 // tools    -> config, domain, platform, discord
 // index.ts -> composition root, may import any layer
-// ----------------------------------------------------------
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";

@@ -1,10 +1,8 @@
-// ------------------------------------------------------------
-// pm2 template. Usage (from the repository root):
+// 📌 pm2 template. Usage (from the repository root):
 // npm ci && npm run build
 // pm2 start deploy/ecosystem.config.cjs
 // Loads ../.env (repository root) because neither pm2 nor the bot reads
 // .env by itself. Secrets belong in .env only, never in this file.
-// ------------------------------------------------------------
 const fs = require("node:fs");
 const path = require("node:path");
 

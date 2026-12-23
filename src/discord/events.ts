@@ -1,6 +1,4 @@
-// ===========================================
 // 🔔 イベント処理（参加・メッセージ・ボタン）
-// ===========================================
 import {
   ChannelType,
   PermissionFlagsBits,
@@ -22,11 +20,9 @@ import { formatDuration, randomInt } from "../domain/util.js";
 import { logger } from "../platform/logger.js";
 import { getConfig } from "../config/env.js";
 
-// ------------------------------------------------------------
 // 🚨 スパム対策の定数と型
 // 📌 荒らし対策の閾値: 同一ユーザーが5秒に6件以上、または10秒に
 // 同一内容を5件以上送ると10分タイムアウト
-// ------------------------------------------------------------
 const SPAM_WINDOW_MS = 5_000;
 const SPAM_COUNT = 6;
 const SPAM_SAME_WINDOW_MS = 10_000;
@@ -34,9 +30,7 @@ const SPAM_SAME_COUNT = 5;
 const AUTO_TIMEOUT_MS = 10 * 60_000;
 const AUTO_TIMEOUT_COOLDOWN_MS = 60_000;
 
-// ---------------------------------------
 // 📨 直近メッセージの記録（スパム判定用）
-// ---------------------------------------
 interface RecentMessage {
   atMs: number;
   content: string;
@@ -44,17 +38,13 @@ interface RecentMessage {
   channelId: string;
 }
 
-// ------------------
 // 🔌 イベント登録
-// ------------------
 export function registerEvents(client: Client, store: MabusabaStore): void {
   const recentByUser = new Map<string, RecentMessage[]>();
   const lastAutoTimeout = new Map<string, number>();
 
-  // ------------------------------------------------------------
   // 🧹 投稿をやめたユーザーの記録を掃除する。これが無いと、両方の
   // マップが「今まで見た全ユーザー」ぶん増え続ける
-  // ------------------------------------------------------------
   const prune = setInterval(() => {
     const now = Date.now();
     for (const [key, recent] of recentByUser) {
@@ -70,18 +60,14 @@ export function registerEvents(client: Client, store: MabusabaStore): void {
   }, 10 * 60_000);
   prune.unref();
 
-  // --------------------------------------
-  // メンバー参加（ウェルカム・自動ロール）
-  // --------------------------------------
+  // 👤 メンバー参加（ウェルカム・自動ロール）
   client.on("guildMemberAdd", async (member) => {
     if (member.user.bot) return;
     await sendWelcome(member, store);
     await applyAutorole(member, store);
   });
 
-  // ----------------------------
-  // メッセージ（スパム対策・XP）
-  // ----------------------------
+  // 📨 メッセージ（スパム対策・XP）
   client.on("messageCreate", async (message: Message) => {
     if (!message.guildId || !message.guild || message.author.bot) return;
     if (message.channel.type !== ChannelType.GuildText) return;
@@ -89,10 +75,8 @@ export function registerEvents(client: Client, store: MabusabaStore): void {
     const userId = message.author.id;
     const now = Date.now();
 
-    // ------------------------------------------------------
-    // スパム対策
+    // 📌 スパム対策
     // 📌 XP より先に実行し、スパムが XP を稼げないようにする
-    // ------------------------------------------------------
     const key = `${guildId}:${userId}`;
     const recent = (recentByUser.get(key) ?? []).filter(
       (r) => now - r.atMs <= SPAM_SAME_WINDOW_MS,
@@ -116,21 +100,17 @@ export function registerEvents(client: Client, store: MabusabaStore): void {
       const member = await message.guild.members
         .fetch(userId)
         .catch(() => null);
-      // -----------------------------------------------------------
       // 📌 モデレーターとオーナーは自動タイムアウトしない: 対応中に
       // 素早く投稿するモデレーターは仕事をしているだけである
       // （オーナーと上位ロールは `moderatable` でも守られていたが、
       // Bot より下のロールのモデレーターは守られていなかった）
-      // -----------------------------------------------------------
       const exempt =
         member !== null &&
         (member.id === message.guild.ownerId ||
           member.permissions.has(PermissionFlagsBits.ModerateMembers) ||
           member.permissions.has(PermissionFlagsBits.Administrator));
       if (exempt) {
-        // -------------------------------------------------------
         // 📌 窓をリセットし、このメッセージは通常どおり XP を得る
-        // -------------------------------------------------------
         recentByUser.set(key, []);
       } else {
         lastAutoTimeout.set(key, now);
@@ -138,12 +118,10 @@ export function registerEvents(client: Client, store: MabusabaStore): void {
           await member
             .timeout(AUTO_TIMEOUT_MS, "荒らし対策：短時間の連投を検知")
             .catch(() => undefined);
-          // -------------------------------------------------------
           // 🗑️ スパムメッセージを削除する。記録はギルド＋ユーザー
           // 単位のため複数チャンネルにまたがりうる — チャンネル
           // ごとにまとめて一括削除する（現在のチャンネルの ID を
           // 1件ずつ消す旧方式は、他チャンネルのスパムを残していた）
-          // -------------------------------------------------------
           const byChannel = new Map<string, string[]>();
           for (const r of recent) {
             const ids = byChannel.get(r.channelId) ?? [];
@@ -177,10 +155,8 @@ export function registerEvents(client: Client, store: MabusabaStore): void {
       }
     }
 
-    // -------------------------------------------------------
-    // XP付与
+    // 📌 XP付与
     // 📌 1件15〜25 XP、ギルド＋ユーザーごとに60秒クールダウン
-    // -------------------------------------------------------
     const row = store.getXp(guildId, userId);
     if (row && now - row.last_xp_at_ms < XP_COOLDOWN_MS) return;
     const amount = randomInt(XP_PER_MESSAGE_MIN, XP_PER_MESSAGE_MAX);
@@ -194,9 +170,7 @@ export function registerEvents(client: Client, store: MabusabaStore): void {
     ).catch(() => undefined);
   });
 
-  // ------------------------
-  // ボタン操作（投票・募集）
-  // ------------------------
+  // 📌 ボタン操作（投票・募集）
   client.on("interactionCreate", async (interaction) => {
     if (!interaction.isButton()) return;
     try {

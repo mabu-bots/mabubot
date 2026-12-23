@@ -1,6 +1,4 @@
-// ===================================
-// ⌨️ スラッシュコマンド定義と振り分け
-// ===================================
+// 🤖 ⌨️ スラッシュコマンド定義と振り分け
 import {
   ChannelType,
   PermissionFlagsBits,
@@ -28,16 +26,12 @@ import { handleRecruitCommand } from "./recruit.js";
 import { handleTimerCommand } from "./timer.js";
 import { handleWatchingCommand } from "./watching.js";
 
-// ------------------------------------------------------------
 // 📋 コマンド定義
 // 📌 すべてのコマンド定義はここに置き、sync-commands.ts が Bot 本体と
 // 同じ一覧を取り込めるようにする。必須オプションは常に対象より前に
 // 置く（Discord は必須が任意の後にあると 50035 で弾く）
-// ------------------------------------------------------------
 
-// ------------------
-// 歓迎・自動ロール
-// ------------------
+// 📌 歓迎・自動ロール
 export const welcomeCommand = new SlashCommandBuilder()
   .setName("welcome")
   .setDescription("参加時の歓迎メッセージを設定します")
@@ -106,9 +100,7 @@ export const autoroleCommand = new SlashCommandBuilder()
     sub.setName("show").setDescription("現在の自動役職を表示します"),
   );
 
-// ------------------
-// レベル・ランク
-// ------------------
+// 📌 レベル・ランク
 export const rankCommand = new SlashCommandBuilder()
   .setName("rank")
   .setDescription("自分の（または指定した人の）レベルとXPを表示します")
@@ -167,9 +159,7 @@ export const levelCommand = new SlashCommandBuilder()
       ),
   );
 
-// ------------------
-// ゲーム
-// ------------------
+// 📌 ゲーム
 export const gameCommand = new SlashCommandBuilder()
   .setName("game")
   .setDescription("ミニゲームで遊びます（勝利でXPがもらえます）")
@@ -219,20 +209,16 @@ export const gameCommand = new SlashCommandBuilder()
       ),
   );
 
-// ------------------
-// モデレーション
-// ------------------
+// 📌 モデレーション
 export const modCommand = new SlashCommandBuilder()
   .setName("mod")
   .setDescription("モデレーション（警告・タイムアウト・キック・BAN・削除）")
-  // ------------------------------------------------------------
   // 📌 コマンド全体の default_member_permissions は付けない:
   // サブコマンドごとに必要な権限が違い（warn・timeout はメンバーを
   // モデレート、kick はキック、ban・unban はBAN、clear・log は
   // サーバーの管理）、どれか1つで全体を塞ぐと、その権限だけを持つ
   // モデレーターから /mod が見えなくなる。各サブコマンドは実行時に
   // 自分の権限を確認する（mod.ts）
-  // ------------------------------------------------------------
   .addSubcommandGroup((group) =>
     group
       .setName("warn")
@@ -362,9 +348,7 @@ export const modCommand = new SlashCommandBuilder()
       ),
   );
 
-// ------------------
-// 投票
-// ------------------
+// 📌 投票
 export const pollCommand = new SlashCommandBuilder()
   .setName("poll")
   .setDescription("投票を作成します")
@@ -411,9 +395,7 @@ export const pollCommand = new SlashCommandBuilder()
       ),
   );
 
-// ------------------
-// 募集
-// ------------------
+// 📌 募集
 export const recruitCommand = new SlashCommandBuilder()
   .setName("recruit")
   .setDescription("募集を作成します")
@@ -447,9 +429,7 @@ export const recruitCommand = new SlashCommandBuilder()
       ),
   );
 
-// ------------------
-// タイマー
-// ------------------
+// 🕐 タイマー
 export const timerCommand = new SlashCommandBuilder()
   .setName("timer")
   .setDescription("タイマー（リマインダー）を設定します")
@@ -488,9 +468,7 @@ export const timerCommand = new SlashCommandBuilder()
       ),
   );
 
-// ------------------
-// ステータス表示
-// ------------------
+// 🎨 ステータス表示
 export const watchingCommand = new SlashCommandBuilder()
   .setName("watching")
   .setDescription("視聴中ステータス（○○を視聴中）を設定します")
@@ -516,9 +494,7 @@ export const watchingCommand = new SlashCommandBuilder()
       .setDescription("視聴中ステータスを既定（まぶさばを見守り中）に戻します"),
   );
 
-// ------------------
-// その他
-// ------------------
+// 📌 その他
 export const pingCommand = new SlashCommandBuilder()
   .setName("ping")
   .setDescription("まぶさばボットの応答状態を確認します");
@@ -527,10 +503,8 @@ export const helpCommand = new SlashCommandBuilder()
   .setName("help")
   .setDescription("まぶさばボットのコマンド一覧を表示します");
 
-// -------------------------------
 // 📋 コマンド一覧とヘルプ文
 // 📌 同期対象の全コマンド（13件）
-// -------------------------------
 export const allCommands = [
   welcomeCommand,
   autoroleCommand,
@@ -547,9 +521,7 @@ export const allCommands = [
   helpCommand,
 ];
 
-// ------------------
 // 📖 /help の本文
-// ------------------
 const HELP_TEXT = [
   "**👋 歓迎・自動役職**（管理者）\n`/welcome set` `/welcome show` `/welcome disable` `/welcome test` ／ `/autorole set` `/autorole remove` `/autorole show`",
   "**📊 レベル・経験値**\n`/rank [user]` `/leaderboard` ／ `/level reward add|list|remove`（管理者）\nメッセージを送るとXP（15〜25、60秒クールダウン）がもらえます。",
@@ -559,10 +531,8 @@ const HELP_TEXT = [
   "**⚙️ その他**\n`/watching set|show|reset`（管理者） ／ `/ping`",
 ].join("\n\n");
 
-// ----------------------------------
-// ⌨️ コマンド処理
+// 🤖 ⌨️ コマンド処理
 // 📖 /help: コマンド一覧（公開表示）
-// ----------------------------------
 export async function handleHelpCommand(
   interaction: ChatInputCommandInteraction,
 ): Promise<void> {
@@ -575,9 +545,7 @@ export async function handleHelpCommand(
   );
 }
 
-// ------------------
 // 🏓 /ping: 応答確認
-// ------------------
 export async function handlePingCommand(
   interaction: ChatInputCommandInteraction,
   client: Client,
@@ -590,9 +558,7 @@ export async function handlePingCommand(
   );
 }
 
-// ---------------------------------------
 // 🔀 コマンド名から各ハンドラへ振り分ける
-// ---------------------------------------
 export async function handleChatInputCommand(
   interaction: ChatInputCommandInteraction,
   client: Client,

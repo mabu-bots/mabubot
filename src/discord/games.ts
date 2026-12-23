@@ -1,6 +1,4 @@
-// =====================================================
 // 🎮 ミニゲーム（じゃんけん・コイン・スロット・数当て）
-// =====================================================
 import type {
   ChatInputCommandInteraction,
   Client,
@@ -17,11 +15,9 @@ import {
 import { randomInt } from "../domain/util.js";
 import { awardXp } from "./level.js";
 
-// -----------------------------------------------------------
 // 🔢 数当てゲーム
 // 📌 数当てゲームはメモリだけに保持する（ギルド＋チャンネル＋
 // ユーザーごと）。仕様どおり、再起動で進行中のゲームは終わる
-// -----------------------------------------------------------
 interface NumberGame {
   answer: number;
   attempts: number;
@@ -31,35 +27,27 @@ interface NumberGame {
 
 const numberGames = new Map<string, NumberGame>();
 
-// ------------------------------------------------------------
-// ⏱️ 開始したゲームの有効期限。期限が無いと、放置されたゲームが
+// 🕐 ⏱️ 開始したゲームの有効期限。期限が無いと、放置されたゲームが
 // そのチャンネルでの新規開始を永久に塞ぎ（開始は「進行中です」と
 // 言うだけ）、マップも増え続けた。startedAtMs は記録されていたが
 // 使われていなかった
-// ------------------------------------------------------------
 export const NUMBER_GAME_TTL_MS = 30 * 60_000;
 
-// ---------------------------------
-// ⏰ ゲームが有効期限を過ぎているか
-// ---------------------------------
+// 🕐 ⏰ ゲームが有効期限を過ぎているか
 export function numberGameExpired(game: NumberGame, now = Date.now()): boolean {
   return now - game.startedAtMs > NUMBER_GAME_TTL_MS;
 }
 
-// ------------------------------------------------------------
-// ⏳ 数当て勝利の +30 XP にはユーザーごとの専用クールダウンがある:
+// 👤 ⏳ 数当て勝利の +30 XP にはユーザーごとの専用クールダウンがある:
 // ヒント付きの二分探索なら数回で勝てるため、無ければ報酬を連続で
 // 稼げてしまう。遊ぶこと（勝つこと）自体は妨げず、XP の付与だけを
 // 止める。クールダウンはストアに持ち（kind は下記）、メッセージ XP
 // のクールダウンとは分ける。対象範囲は XP と同じギルド＋ユーザー
 // （チャンネルを変えてもリセットされない）
-// ------------------------------------------------------------
 export const NUMBER_GAME_XP_COOLDOWN_MS = 10 * 60_000;
 export const NUMBER_GAME_XP_COOLDOWN_KIND = "number_game_xp";
 
-// ------------------------------------------------------------
-// ⏳ 数当て XP を再び付与できるまでの残りミリ秒（今すぐ付与できる場合は0）
-// ------------------------------------------------------------
+// 📌 ⏳ 数当て XP を再び付与できるまでの残りミリ秒（今すぐ付与できる場合は0）
 export function numberGameXpCooldownRemainingMs(
   lastAwardedAtMs: number | null,
   now = Date.now(),
@@ -69,10 +57,8 @@ export function numberGameXpCooldownRemainingMs(
   return remaining > 0 ? remaining : 0;
 }
 
-// ---------------------------------------------------------
 // 🔍 キーに対応する進行中ゲームを返す。期限切れなら破棄して
 // 「無い」として返し、新しく始められるようにする
-// ---------------------------------------------------------
 function takeActiveGame(key: string): NumberGame | undefined {
   const game = numberGames.get(key);
   if (game && numberGameExpired(game)) {
@@ -82,9 +68,7 @@ function takeActiveGame(key: string): NumberGame | undefined {
   return game;
 }
 
-// -------------------------
 // 🗝️ 数当てゲームの保持キー
-// -------------------------
 function numberGameKey(
   guildId: string,
   channelId: string,
@@ -93,9 +77,7 @@ function numberGameKey(
   return `${guildId}:${channelId}:${userId}`;
 }
 
-// ------------------
 // ✊ じゃんけん
-// ------------------
 const JANKEN = {
   goo: { label: "グー", emoji: "✊" },
   choki: { label: "チョキ", emoji: "✌️" },
@@ -104,9 +86,7 @@ const JANKEN = {
 
 type JankenChoice = keyof typeof JANKEN;
 
-// ------------------
 // ✊ 勝敗判定
-// ------------------
 function jankenWinner(
   user: JankenChoice,
   bot: JankenChoice,
@@ -122,14 +102,10 @@ function jankenWinner(
   return "lose";
 }
 
-// ------------------
 // 🎰 スロット
-// ------------------
 const SLOT_SYMBOLS = ["🍒", "🍋", "🍇", "⭐", "🔔", "💎"];
 
-// ------------------------------------------------------------
 // 🎰 1回分の抽選結果（3つ揃えば勝ち、💎 揃いはジャックポット）
-// ------------------------------------------------------------
 function slotResult(): {
   symbols: [string, string, string];
   win: boolean;
@@ -142,9 +118,7 @@ function slotResult(): {
   return { symbols, win, jackpot: win && symbols[0] === "💎" };
 }
 
-// ------------------------
-// ⌨️ コマンド処理（/game）
-// ------------------------
+// 🤖 ⌨️ コマンド処理（/game）
 export async function handleGameCommand(
   interaction: ChatInputCommandInteraction,
   client: Client,
@@ -170,20 +144,16 @@ export async function handleGameCommand(
   const group = interaction.options.getSubcommandGroup(false);
   const sub = interaction.options.getSubcommand();
 
-  // ------------------------------------------------------------
   // 📌 勝利で +10 XP（数当ては正解で +30 XP、XP には10分の専用
   // クールダウンあり）。ゲーム XP はメッセージ XP のクールダウンを
   // リセットしてはいけない
-  // ------------------------------------------------------------
   const grantWinXp = async (): Promise<void> => {
     await awardXp(client, store, guild, channel, interaction.user.id, 10, {
       touchCooldown: false,
     }).catch(() => undefined);
   };
 
-  // ------------------
-  // じゃんけん
-  // ------------------
+  // 📌 じゃんけん
   if (sub === "janken") {
     const choice = interaction.options.getString(
       "choice",
@@ -208,9 +178,7 @@ export async function handleGameCommand(
     return;
   }
 
-  // ------------------
-  // コイントス
-  // ------------------
+  // 📌 コイントス
   if (sub === "coin") {
     const heads = Math.random() < 0.5;
     await replyEmbed(
@@ -223,9 +191,7 @@ export async function handleGameCommand(
     return;
   }
 
-  // ------------------
-  // スロット
-  // ------------------
+  // 📌 スロット
   if (sub === "slot") {
     const { symbols, win, jackpot } = slotResult();
     const line = symbols.join(" | ");
@@ -240,13 +206,9 @@ export async function handleGameCommand(
     return;
   }
 
-  // ------------------
-  // 数当てゲーム
-  // ------------------
+  // 📌 数当てゲーム
   if (group === "number") {
-    // -----------------------------------------------------
     // 📌 /game number はサブコマンドグループ: start / guess
-    // -----------------------------------------------------
     const leaf = interaction.options.getSubcommand(true);
     const key = numberGameKey(
       guildId,
@@ -278,9 +240,7 @@ export async function handleGameCommand(
       );
       return;
     }
-    // -------------------------
     // 📌 guess — number（必須）
-    // -------------------------
     const guess = interaction.options.getInteger("number", true);
     const game = takeActiveGame(key);
     if (!game) {
@@ -304,9 +264,7 @@ export async function handleGameCommand(
         ),
       );
       if (xpRemainingMs > 0) {
-        // -----------------------------------------------------
         // 📌 クールダウン中: 勝ちは成立するが XP は付与されない
-        // -----------------------------------------------------
         const minutes = Math.ceil(xpRemainingMs / 60_000);
         await replyEmbed(
           interaction,
@@ -367,8 +325,6 @@ export async function handleGameCommand(
   );
 }
 
-// -------------------------------------------------
 // 🧪 テスト用エクスポート
 // 📌 テスト用に公開する純粋ロジック（Discord 不要）
-// -------------------------------------------------
 export { jankenWinner, slotResult };

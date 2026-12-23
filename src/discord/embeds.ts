@@ -1,15 +1,11 @@
-// --------------------------------------------------
-// Shared embed presentation for every command reply.
-// --------------------------------------------------
+// 📌 Shared embed presentation for every command reply.
 import { EmbedBuilder, type ChatInputCommandInteraction } from "discord.js";
 import { getConfig } from "../config/env.js";
 
 export const EMBED_COLOR_INFO = 0x5865f2;
 export const EMBED_COLOR_SUCCESS = 0x57f287;
 export const EMBED_COLOR_ERROR = 0xed4245;
-// ------------------------------------------------
-// Default footer; override with EMBED_FOOTER_TEXT.
-// ------------------------------------------------
+// 📌 Default footer; override with EMBED_FOOTER_TEXT.
 export const EMBED_FOOTER = "✨ まぶさば";
 
 export function buildEmbed(

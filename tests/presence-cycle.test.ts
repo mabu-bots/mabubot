@@ -1,6 +1,4 @@
-// ===============================
 // 🧪 テスト: プレゼンス・サイクル
-// ===============================
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -10,9 +8,7 @@ import {
   PRESENCE_SEND_LEAD_MS,
 } from "../src/domain/presence.js";
 
-// ------------------
-// ⏱️ 経過時間の整形
-// ------------------
+// 🕐 ⏱️ 経過時間の整形
 describe("formatElapsedMinutes", () => {
   it("formats minutes below an hour without padding", () => {
     assert.equal(formatElapsedMinutes(0), "0分");
@@ -31,14 +27,10 @@ describe("formatElapsedMinutes", () => {
   });
 });
 
-// ---------------------------------
 // 🎮 サイクル文言（位相の切り替え）
-// ---------------------------------
 describe("presenceCycleText", () => {
-  // ------------------------------------------------------------
   // 📌 Unix 分が偶数の時刻（経過時間パターン）: 2026-11-14T03:00:00Z は
   // epoch 分で偶数になるよう選んだ基準点
-  // ------------------------------------------------------------
   const evenMinute = Date.UTC(2026, 10, 14, 3, 0, 0);
   const startedAt = evenMinute - 86 * 60_000;
 
@@ -55,9 +47,7 @@ describe("presenceCycleText", () => {
   });
 
   it("shows the current JST time on odd minutes", () => {
-    // ---------------------
-    // 03:01 UTC = 12:01 JST
-    // ---------------------
+    // 📌 03:01 UTC = 12:01 JST
     const oddMinute = evenMinute + 60_000;
     assert.equal(
       presenceCycleText("まぶさば", startedAt, new Date(oddMinute)),
@@ -66,9 +56,7 @@ describe("presenceCycleText", () => {
   });
 });
 
-// -----------------------
-// ⏰ 次回送信スケジュール
-// -----------------------
+// 🕐 ⏰ 次回送信スケジュール
 describe("nextPresenceSend", () => {
   it("sends 200ms before the next minute boundary", () => {
     const now = Date.UTC(2026, 10, 14, 3, 0, 10);
@@ -79,9 +67,7 @@ describe("nextPresenceSend", () => {
   });
 
   it("advances a full minute when the send time is already past", () => {
-    // ------------------------------------------------------------
     // 📌 境界の 100ms 前: この境界向けの送信予定（200ms 前）は過ぎている
-    // ------------------------------------------------------------
     const boundary = Date.UTC(2026, 10, 14, 3, 1, 0);
     const now = boundary - 100;
     const next = nextPresenceSend(now);

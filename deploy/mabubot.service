@@ -1,4 +1,4 @@
-# systemd unit template. Adjust User, WorkingDirectory and the node
+# 💡 systemd unit template. Adjust User, WorkingDirectory and the node
 # path, copy to /etc/systemd/system/mabubot.service, then:
 #   systemctl daemon-reload && systemctl enable --now mabubot
 [Unit]

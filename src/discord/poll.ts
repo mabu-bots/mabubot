@@ -1,6 +1,4 @@
-// ===============================
 // 🗳️ 投票（ボタン投票・自動締切）
-// ===============================
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -19,10 +17,8 @@ import {
 } from "./embeds.js";
 import { generateId } from "../domain/util.js";
 
-// -----------------------------------------------------
 // 📊 投票の表示
 // 📊 投票状況の埋め込み（選択肢ごとの票数・割合・バー）
-// -----------------------------------------------------
 export function pollEmbed(
   poll: PollRow,
   counts: number[],
@@ -46,9 +42,7 @@ export function pollEmbed(
   );
 }
 
-// -------------------------------------
 // 🔘 選択肢ボタンの行（締切後は無効化）
-// -------------------------------------
 export function pollButtons(
   poll: PollRow,
   closed: boolean,
@@ -66,11 +60,9 @@ export function pollButtons(
   return row;
 }
 
-// ------------------------------------------------------------
-// ⏰ 締め切りとスケジュール
+// 🕐 ⏰ 締め切りとスケジュール
 // 🔒 投票を締め切る: SQLite で締切済みにし、メッセージを最終結果と
 // 無効化したボタンに更新する
-// ------------------------------------------------------------
 export async function closePoll(
   client: Client,
   store: MabusabaStore,
@@ -81,12 +73,10 @@ export async function closePoll(
   const channel = await client.channels
     .fetch(poll.channel_id)
     .catch(() => null);
-  // ------------------------------------------------------------
   // 📌 作成は送信可能なテキストチャンネル全般（スレッド・お知らせ
   // チャンネルを含む）で許可しているため、締切側も GuildText に
   // 限定してはいけない — 限定すると SQLite 上だけ締め切られて
   // メッセージが更新されないままになる
-  // ------------------------------------------------------------
   if (!channel || !channel.isTextBased() || !channel.isSendable()) return;
   const message = await channel.messages
     .fetch(poll.message_id)
@@ -102,9 +92,7 @@ export async function closePoll(
 
 const pollTimers = new Map<string, NodeJS.Timeout>();
 
-// ---------------------------------------------------------
-// ⏰ 締切のスケジュール（期限を過ぎていれば即座に締め切る）
-// ---------------------------------------------------------
+// 🕐 ⏰ 締切のスケジュール（期限を過ぎていれば即座に締め切る）
 export function schedulePollClose(
   client: Client,
   store: MabusabaStore,
@@ -125,17 +113,13 @@ export function schedulePollClose(
   pollTimers.set(poll.id, timer);
 }
 
-// -------------------------------------------------
 // 🔄 起動時に未締切の投票をすべて再スケジュールする
-// -------------------------------------------------
 export function reschedulePolls(client: Client, store: MabusabaStore): void {
   for (const poll of store.listOpenPolls())
     schedulePollClose(client, store, poll);
 }
 
-// -----------------------
-// ⌨️ コマンドとボタン処理
-// -----------------------
+// 🤖 ⌨️ コマンドとボタン処理
 export async function handlePollCommand(
   interaction: ChatInputCommandInteraction,
   client: Client,
@@ -151,10 +135,8 @@ export async function handlePollCommand(
     );
     return;
   }
-  // ------------------------------------------------------------
   // 📌 create — question、option1、option2（必須）が option3〜5 と
   // duration（任意）より前に来る
-  // ------------------------------------------------------------
   const question = interaction.options.getString("question", true).trim();
   const options = [
     interaction.options.getString("option1", true).trim(),
@@ -192,10 +174,8 @@ export async function handlePollCommand(
   );
 }
 
-// ------------------------------------------------------------
 // 🔘 投票ボタン
 // 📌 ボタン投票: 1人1票・変更可。埋め込みは新しい票数で即時更新される
-// ------------------------------------------------------------
 export async function handlePollButton(
   interaction: ButtonInteraction,
   store: MabusabaStore,

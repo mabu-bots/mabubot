@@ -1,7 +1,5 @@
-// ------------------------------------------------------------
-// Machine-checked parity against fixtures extracted from the previous
+// 📌 Machine-checked parity against fixtures extracted from the previous
 // version (tests/fixtures/, see docs/parity.md for how they were made).
-// ------------------------------------------------------------
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

@@ -1,7 +1,5 @@
-// ------------------------------------------------------------
-// Pure helpers: duration/time parsing and formatting, XP/level math, IDs.
+// 📌 Pure helpers: duration/time parsing and formatting, XP/level math, IDs.
 // No discord.js types in this layer.
-// ------------------------------------------------------------
 import { randomBytes } from "node:crypto";
 
 export function formatDuration(ms: number): string {
@@ -14,41 +12,31 @@ export function formatDuration(ms: number): string {
   if (days) parts.push(`${days}日`);
   if (hours) parts.push(`${hours}時間`);
   if (minutes) parts.push(`${minutes}分`);
-  // ------------------------------------------------------------
   // 📌 秒は常に出す（ただし大きな単位で分単位まで揃っている場合は除く）
-  // ------------------------------------------------------------
   if (seconds || !parts.length) parts.push(`${seconds}秒`);
   return parts.join("");
 }
 
-// -------------------------------------
 // 🕐 Discord の絶対時刻表記（フル形式）
-// -------------------------------------
 export function discordTimestamp(ms: number): string {
   return `<t:${Math.floor(ms / 1000)}:F>`;
 }
 
-// -------------------------------------
 // 🕐 Discord の絶対時刻表記（時刻のみ）
-// -------------------------------------
 export function shortTimestamp(ms: number): string {
   return `<t:${Math.floor(ms / 1000)}:t>`;
 }
 
-// ------------------------------------------
 // 🕐 Discord の相対時刻表記（「○分後」形式）
-// ------------------------------------------
 export function relativeTimestamp(ms: number): string {
   return `<t:${Math.floor(ms / 1000)}:R>`;
 }
 
-// ------------------------------------------------------------
-// ⏳ 期間のパース
+// 📌 ⏳ 期間のパース
 // 📝 /mod timeout などで使う期間のパース。
 // 受け付ける形式: `30s` / `10m` / `1h` / `1d` / `1w`、日本語の
 // `30秒` / `10分` / `2時間` / `3日` / `1週間`、組み合わせ
 // `1時間30分` / `1d12h` も可。解釈できなければ null を返す
-// ------------------------------------------------------------
 export function parseDurationMs(input: string): number | null {
   const text = input
     .trim()
@@ -74,9 +62,7 @@ export function parseDurationMs(input: string): number | null {
       rest = rest.replace(m[0], "");
     }
   }
-  // ---------------------------------------------
   // 📌 単位なしの数字だけの入力は「分」として読む
-  // ---------------------------------------------
   if (!matched && /^\d+(?:\.\d+)?$/.test(rest)) {
     total = Number(rest) * 60000;
     matched = true;
@@ -86,14 +72,10 @@ export function parseDurationMs(input: string): number | null {
   return total;
 }
 
-// -------------------
 // 🇯🇵 日本時間ヘルパー
-// -------------------
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
-// ----------------------------------------------
 // 🗓️ epoch ms を日本時間の年月日時分秒に分解する
-// ----------------------------------------------
 function jstParts(ms: number): {
   y: number;
   mo: number;
@@ -113,10 +95,8 @@ function jstParts(ms: number): {
   };
 }
 
-// -----------------------------------------------------------
 // 🗓️ 日本時間の年月日時分秒を epoch ms に変換する。
 // 存在しない日時（2月30日など）は往復確認で弾いて null を返す
-// -----------------------------------------------------------
 function jstToMs(
   y: number,
   mo: number,
@@ -152,7 +132,6 @@ function jstToMs(
   return ms;
 }
 
-// ------------------------------------------------------------
 // 📅 時刻入力のパース
 // 📝 /recruit の開始時刻などに使う未来時刻のパース（すべて日本時間）。
 // 受け付ける形式:
@@ -161,7 +140,6 @@ function jstToMs(
 // - 日付と時刻: `2026-11-14 21:00`、`2026/11/14 21:00`、`11-14 21:00`
 // - ISO 8601: `2026-11-14T21:00:00+09:00`
 // 未来でない、または解釈できない入力には null を返す
-// ------------------------------------------------------------
 export function parseTimeInput(input: string, now = Date.now()): number | null {
   const text = input
     .trim()
@@ -170,11 +148,9 @@ export function parseTimeInput(input: string, now = Date.now()): number | null {
     .replace(/　/g, " ");
   if (!text) return null;
 
-  // ------------------------------------------------------------
-  // ⏩ 相対指定: `2時間30分後`、`30分後`、`3日後`、`1週間後`。
+  // 🕐 ⏩ 相対指定: `2時間30分後`、`30分後`、`3日後`、`1週間後`。
   // すべての要素が消費されなければならない。数字の前後に余分な文字が
   // ある入力（`abc30分後`、`30分xyz後`）は、ゴミを黙って捨てずに弾く
-  // ------------------------------------------------------------
   const relative = text.match(/^(.+?)後$/);
   if (relative) {
     let rest = relative[1].replace(/\s+/g, "");
@@ -225,10 +201,8 @@ export function parseTimeInput(input: string, now = Date.now()): number | null {
         Number(monthDay[4]),
         Number(monthDay[5] ?? 0),
       );
-      // -----------------------------------------------------------
       // 📌 今年のその日付がすでに過去なら来年とみなす（過去の時刻を
       // 翌日とみなす扱いと揃える）
-      // -----------------------------------------------------------
       if (ms !== null && ms <= now) {
         ms = jstToMs(
           jstParts(now).y + 1,
@@ -251,9 +225,7 @@ export function parseTimeInput(input: string, now = Date.now()): number | null {
           Number(timeOnly[2]),
           Number(timeOnly[3] ?? 0),
         );
-        // ---------------------------------------------
         // 📌 当日のその時刻がすでに過去なら翌日とみなす
-        // ---------------------------------------------
         if (ms !== null && ms <= now) ms += 86400000;
       } else {
         const parsed = Date.parse(text);
@@ -265,19 +237,15 @@ export function parseTimeInput(input: string, now = Date.now()): number | null {
   return ms;
 }
 
-// ---------------------------------------------------------
 // 📊 レベル・XP計算
 // 📈 xpForLevel(n): レベル n から n+1 に上がるのに必要な XP
-// ---------------------------------------------------------
 export function xpForLevel(n: number): number {
   return 5 * n * n + 50 * n + 100;
 }
 
-// ------------------------------------------------------------
 // 📈 レベル 0 から `level` に到達するまでの累計 XP。
 // sum_{i=0}^{level-1} (5i^2 + 50i + 100) の閉形式で、レベル数ぶんの
 // ループではなく O(1) で求まる
-// ------------------------------------------------------------
 export function totalXpForLevel(level: number): number {
   if (level <= 0) return 0;
   return (
@@ -287,27 +255,17 @@ export function totalXpForLevel(level: number): number {
   );
 }
 
-// -------------------------------
 // 📊 累計 XP から導いたレベル情報
-// -------------------------------
 export interface LevelInfo {
-  // ------------------
   // 📌 現在のレベル
-  // ------------------
   level: number;
-  // --------------------------------
   // 📌 現レベルに入ってから稼いだ XP
-  // --------------------------------
   xpIntoLevel: number;
-  // ----------------------------------------------
   // 📌 次のレベルに必要な XP（現レベルの区間の幅）
-  // ----------------------------------------------
   xpNeededForNext: number;
 }
 
-// -----------------------------------------
 // 📈 累計 XP から現在のレベルと進捗を求める
-// -----------------------------------------
 export function levelFromTotalXp(totalXp: number): LevelInfo {
   let level = 0;
   let remaining = Math.max(0, totalXp);
@@ -320,31 +278,25 @@ export function levelFromTotalXp(totalXp: number): LevelInfo {
   }
 }
 
-// ---------------------------------
 // 🧩 汎用ユーティリティ
 // 🎲 min〜max（両端含む）の整数乱数
-// ---------------------------------
 export function randomInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-// ------------------------------------------------------------
 // 🆔 投票・募集・タイマー用の一意 ID（SQLite の主キーになり、ボタンの
 // customId にも埋め込まれる）。旧方式（base36 のタイムスタンプ＋
 // 4桁の Math.random）は1ミリ秒あたり9,000通りしかなく、衝突すると
 // 公開メッセージ送信後の INSERT が例外になり、ボタンが効かない
 // 孤児が残った。暗号乱数48ビットで衝突を無視できる水準にする
-// ------------------------------------------------------------
 export function generateId(): string {
   return `${Date.now().toString(36)}${randomBytes(6).toString("hex")}`;
 }
 
-// ------------------------------------------------------------
 // 📝 表示行を Discord の埋め込み説明文の上限（4096文字）を超えない
 // ように連結する。収まらなかった行は捨て、その件数を `omitted` で
 // 返すので、呼び出し側は「他○件」の注記を付けられる（返信全体を
 // 失敗させるより良い）
-// ------------------------------------------------------------
 export function joinLinesWithinLimit(
   lines: string[],
   maxChars = 3800,
@@ -360,9 +312,7 @@ export function joinLinesWithinLimit(
   return { text: kept.join("\n"), omitted: lines.length - kept.length };
 }
 
-// -------------------------------
 // 🔢 n を min〜max の範囲に収める
-// -------------------------------
 export function clamp(n: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, n));
 }

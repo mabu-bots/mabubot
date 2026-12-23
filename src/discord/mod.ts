@@ -1,6 +1,4 @@
-// ==========================================================
 // 🛡️ モデレーション（警告・タイムアウト・キック・BAN・削除）
-// ==========================================================
 import {
   ChannelType,
   GuildMember,
@@ -24,15 +22,11 @@ import {
 import { logger } from "../platform/logger.js";
 import { getConfig } from "../config/env.js";
 
-// -------------------------------------------
 // 📋 定数とモデレーションログ
 // ⏱️ タイムアウトの上限（Discord の仕様上限）
-// -------------------------------------------
 export const MAX_TIMEOUT_MS = 28 * 24 * 60 * 60 * 1000;
 
-// -----------------------------------------------------------
 // 📨 モデレーション操作を、設定済みのモデレーションログへ送る
-// -----------------------------------------------------------
 export async function sendModLog(
   client: Client,
   store: MabusabaStore,
@@ -54,19 +48,15 @@ export async function sendModLog(
     .catch(() => undefined);
 }
 
-// -------------------------------------------------
 // 🔐 権限と階層のチェック
 // 📌 サーバー内での実行かどうか（ギルド ID を返す）
-// -------------------------------------------------
 function requireGuild(interaction: ChatInputCommandInteraction): string | null {
   return interaction.guildId;
 }
 
-// ------------------------------------------------------------
 // 🔐 実行時権限チェック: /mod にはコマンド全体の
 // default_member_permissions を付けていない（サブコマンドごとに
 // 必要な権限が違う）ため、各サブコマンドがここで自分の権限を確認する
-// ------------------------------------------------------------
 async function requirePerm(
   interaction: ChatInputCommandInteraction,
   perm: bigint,
@@ -82,13 +72,11 @@ async function requirePerm(
   return false;
 }
 
-// ------------------------------------------------------------
 // ⚖️ 実行者と対象の階層チェック: Discord がタイムアウト／キック／
 // BAN の際に確認するのは Bot 自身の役職位置だけなので、これが無いと
 // モデレーターが自分と同等以上の役職のメンバー（他のモデレーターや、
 // Bot より下に役職がある管理者など）を処罰できてしまう。サーバー
 // オーナーは誰にでも実行でき、誰も自分自身には実行できない
-// ------------------------------------------------------------
 function targetOutranksExecutor(
   interaction: ChatInputCommandInteraction,
   target: GuildMember,
@@ -96,16 +84,12 @@ function targetOutranksExecutor(
   if (target.id === interaction.user.id) return true;
   if (interaction.user.id === interaction.guild?.ownerId) return false;
   const executor = interaction.member;
-  // ------------------------------------------------------------
   // 📌 未キャッシュの API メンバーでは判定できないため Discord 側の判定に委ねる
-  // ------------------------------------------------------------
   if (!(executor instanceof GuildMember)) return false;
   return target.roles.highest.position >= executor.roles.highest.position;
 }
 
-// --------------------------------------------------------
 // ⚖️ 階層チェックを通らなければ理由を返信して false を返す
-// --------------------------------------------------------
 async function requireHierarchy(
   interaction: ChatInputCommandInteraction,
   target: GuildMember,
@@ -120,17 +104,13 @@ async function requireHierarchy(
   return false;
 }
 
-// -----------------------
-// ⌨️ コマンド処理（/mod）
-// -----------------------
+// 🤖 ⌨️ コマンド処理（/mod）
 export async function handleModCommand(
   interaction: ChatInputCommandInteraction,
   client: Client,
   store: MabusabaStore,
 ): Promise<void> {
-  // ------------------------------------------------------------
-  // Destructive/moderation actions are explicit opt-in (MODERATION_ENABLED).
-  // ------------------------------------------------------------
+  // 🏗️ Destructive/moderation actions are explicit opt-in (MODERATION_ENABLED).
   if (!getConfig().moderationEnabled) {
     await replyEmbed(
       interaction,
@@ -153,13 +133,9 @@ export async function handleModCommand(
   const sub = interaction.options.getSubcommand();
   const group = interaction.options.getSubcommandGroup(false);
 
-  // ---------------------------------------------------
   // 📌 /mod log はサブコマンドグループ（set / disable）
-  // ---------------------------------------------------
 
-  // ----------------------
-  // モデレーションログ設定
-  // ----------------------
+  // ⚙️ モデレーションログ設定
   if (group === "log") {
     if (
       !(await requirePerm(
@@ -190,13 +166,9 @@ export async function handleModCommand(
     return;
   }
 
-  // -------------------------------------------------
   // 📌 /mod warn はサブコマンドグループ（add / list）
-  // -------------------------------------------------
 
-  // ------------------
-  // 警告
-  // ------------------
+  // ⚠️ 警告
   if (group === "warn") {
     if (
       !(await requirePerm(
@@ -221,10 +193,8 @@ export async function handleModCommand(
         (w) =>
           `#${w.id}　<t:${Math.floor(w.created_at_ms / 1000)}:f>　<@${w.moderator_id}>\n　${w.reason || "（理由なし）"}`,
       );
-      // --------------------------------------------------------
       // 📌 警告履歴が長いと埋め込み説明文の4096文字上限を超えて
       // 返信全体が失敗するため、上限内に収めて省略件数を注記する
-      // --------------------------------------------------------
       const { text, omitted } = joinLinesWithinLimit(lines);
       await replyEmbed(
         interaction,
@@ -233,9 +203,7 @@ export async function handleModCommand(
       );
       return;
     }
-    // --------------------------------------------------
     // 📌 add — user（必須）が reason（任意）より前に来る
-    // --------------------------------------------------
     const reason =
       interaction.options.getString("reason")?.trim() || "理由なし";
     const id = store.addWarn(guildId, user.id, interaction.user.id, reason);
@@ -255,9 +223,7 @@ export async function handleModCommand(
     return;
   }
 
-  // ------------------
-  // タイムアウト
-  // ------------------
+  // 📌 タイムアウト
   if (sub === "timeout") {
     if (
       !(await requirePerm(
@@ -322,9 +288,7 @@ export async function handleModCommand(
     return;
   }
 
-  // ------------------
-  // タイムアウト解除
-  // ------------------
+  // 📌 タイムアウト解除
   if (sub === "untimeout") {
     if (
       !(await requirePerm(
@@ -375,9 +339,7 @@ export async function handleModCommand(
     return;
   }
 
-  // ------------------
-  // キック
-  // ------------------
+  // 📌 キック
   if (sub === "kick") {
     if (
       !(await requirePerm(
@@ -431,9 +393,7 @@ export async function handleModCommand(
     return;
   }
 
-  // ------------------
-  // BAN
-  // ------------------
+  // 📌 BAN
   if (sub === "ban") {
     if (
       !(await requirePerm(
@@ -447,10 +407,8 @@ export async function handleModCommand(
     const deleteDays = interaction.options.getInteger("delete-days") ?? 0;
     const reason =
       interaction.options.getString("reason")?.trim() || "理由なし";
-    // ------------------------------------------------------------
     // 📌 サーバーにいない相手への先行 BAN は許可する。対象がメンバー
     // の場合は実行者の階層チェックも適用する
-    // ------------------------------------------------------------
     const targetMember = await interaction.guild.members
       .fetch(user.id)
       .catch(() => null);
@@ -487,9 +445,7 @@ export async function handleModCommand(
     return;
   }
 
-  // ------------------
-  // BAN解除
-  // ------------------
+  // 📌 BAN解除
   if (sub === "unban") {
     if (
       !(await requirePerm(
@@ -528,9 +484,7 @@ export async function handleModCommand(
     return;
   }
 
-  // ------------------
-  // メッセージ一括削除
-  // ------------------
+  // 📨 メッセージ一括削除
   if (sub === "clear") {
     if (
       !(await requirePerm(

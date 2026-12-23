@@ -1,5 +1,4 @@
-// ============================================================
-// Pure presence-cycle text/timing logic (no discord.js).
+// 🤖 Pure presence-cycle text/timing logic (no discord.js).
 // 🎮 プレゼンス・サイクル（全 Bot 共通）
 // 📝 Playing で1分ごとに次の2パターンを交互に表示する。
 // 経過時間: <Bot名> | 起動して 1時間26分（起点はログイン完了時）
@@ -9,16 +8,11 @@
 // 境界にほぼ一致するようにする。実測: 着地は境界の ±20ms 以内）。
 // 位相は Unix 分の偶奇で決まるため、全 Bot が同時に切り替わる。
 // 従来の Watching「/help | {ping}ms」（5分更新）はこのサイクルに置き換えた
-// ============================================================
 
-// ---------------------------------
-// ⏱️ 境界より何ミリ秒前に送信するか
-// ---------------------------------
+// 📨 ⏱️ 境界より何ミリ秒前に送信するか
 export const PRESENCE_SEND_LEAD_MS = 200;
 
-// -------------------------------------------------------
-// ⏱️ 経過時間を分粒度で整形する（1時間26分 / 26分 / 0分）
-// -------------------------------------------------------
+// 🕐 ⏱️ 経過時間を分粒度で整形する（1時間26分 / 26分 / 0分）
 export function formatElapsedMinutes(ms: number): string {
   const totalMinutes = Math.max(0, Math.floor(ms / 60_000));
   const hours = Math.floor(totalMinutes / 60);
@@ -28,9 +22,7 @@ export function formatElapsedMinutes(ms: number): string {
     : `${minutes}分`;
 }
 
-// -----------------------------------------
 // 🎮 時刻 at におけるプレゼンス文字列を返す
-// -----------------------------------------
 export function presenceCycleText(
   botName: string,
   startedAt: number,
@@ -46,11 +38,9 @@ export function presenceCycleText(
   return `${botName} | 起動して ${formatElapsedMinutes(at.getTime() - startedAt)}`;
 }
 
-// ------------------------------------------------------------
-// ⏰ 次の分の境界と、その値で先行送信すべき時刻を返す。送信予定時刻を
+// 📨 ⏰ 次の分の境界と、その値で先行送信すべき時刻を返す。送信予定時刻を
 // 過ぎている場合は翌分の境界へ前進する（過ぎた予定で即時発火を繰り返すと
 // 送信を連打して Gateway レート制限にかかるため、この前進処理が必須）
-// ------------------------------------------------------------
 export function nextPresenceSend(nowMs: number): {
   sendAt: number;
   boundary: number;

@@ -1,6 +1,4 @@
-// ======================================
 // 🗄️ SQLite ストア（全テーブルの永続化）
-// ======================================
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -27,23 +25,17 @@ export type {
 export class MabusabaStore {
   private db: DatabaseSync;
 
-  // ------------------
   // 🚀 初期化
-  // ------------------
   constructor(dataDir: string) {
     mkdirSync(dataDir, { recursive: true });
     this.db = new DatabaseSync(join(dataDir, "mabusaba.db"));
-    // ----------------------------------------------------------
     // 📌 WAL + NORMAL synchronous: コミットを安くし、この Bot の
     // アクセスパターン（単一ライター）では読み取りが書き込みを
     // 妨げないようにする
-    // ----------------------------------------------------------
     this.db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;");
-    // ------------------------------------------------------------
     // 🔄 旧形式の自動ロールテーブル（主キーが guild_id のみ＝ギルドに
     // 1件だけ）を、複数ロール形式（主キー guild_id + role_id）へ
     // 移行する。既存の設定は引き継ぐ
-    // ------------------------------------------------------------
     const autoroleSql = this.db
       .prepare(
         "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'autorole'",
@@ -166,9 +158,7 @@ export class MabusabaStore {
     `);
   }
 
-  // ---------------------
   // ⚙️ 設定（ボット全体）
-  // ---------------------
 
   getSetting(key: string): string | null {
     const row = this.db
@@ -190,9 +180,7 @@ export class MabusabaStore {
     this.db.prepare("DELETE FROM settings WHERE key = ?").run(key);
   }
 
-  // ------------------
   // 👋 ウェルカム
-  // ------------------
 
   getWelcome(guildId: string): WelcomeRow | null {
     const row = this.db
@@ -216,9 +204,7 @@ export class MabusabaStore {
     this.db.prepare("DELETE FROM welcome WHERE guild_id = ?").run(guildId);
   }
 
-  // ---------------------------------
   // 🎭 自動ロール（ギルドごとに複数）
-  // ---------------------------------
 
   getAutoroles(guildId: string): string[] {
     const rows = this.db
@@ -229,9 +215,7 @@ export class MabusabaStore {
     return rows.map((r) => r.role_id);
   }
 
-  // -----------------------------------------------------------
   // ➕ 自動ロールを1件追加する。すでに設定済みなら false を返す
-  // -----------------------------------------------------------
   addAutorole(guildId: string, roleId: string): boolean {
     const result = this.db
       .prepare(
@@ -241,9 +225,7 @@ export class MabusabaStore {
     return result.changes === 1;
   }
 
-  // ------------------------------------------------------------
   // ➖ 自動ロールを1件解除する。設定されていなければ false を返す
-  // ------------------------------------------------------------
   removeAutorole(guildId: string, roleId: string): boolean {
     const result = this.db
       .prepare("DELETE FROM autorole WHERE guild_id = ? AND role_id = ?")
@@ -251,16 +233,12 @@ export class MabusabaStore {
     return result.changes === 1;
   }
 
-  // -----------------------------------------
   // 🗑️ そのギルドの自動ロールをすべて解除する
-  // -----------------------------------------
   deleteAutorole(guildId: string): void {
     this.db.prepare("DELETE FROM autorole WHERE guild_id = ?").run(guildId);
   }
 
-  // ------------------
   // 📊 XP・レベル
-  // ------------------
 
   getXp(guildId: string, userId: string): XpRow | null {
     const row = this.db
@@ -280,7 +258,6 @@ export class MabusabaStore {
       .run(row.guild_id, row.user_id, row.xp, row.level, row.last_xp_at_ms);
   }
 
-  // ------------------------------------------------------------
   // 📈 XP を加算し、加算前後の行を返す。レベルアップ時の扱い（お祝い
   // メッセージと報酬ロール）は呼び出し側が決める。保存される
   // `level` はこの書き込みの中で再計算するため、その列を読む側
@@ -288,7 +265,6 @@ export class MabusabaStore {
   // `touchCooldown: false` は last_xp_at_ms を動かさずに XP だけを
   // 与える — ゲーム報酬がメッセージ XP のクールダウンをリセット
   // してはいけないため
-  // ------------------------------------------------------------
   addXp(
     guildId: string,
     userId: string,
@@ -316,13 +292,11 @@ export class MabusabaStore {
     return { before, after };
   }
 
-  // ------------------------------------------------------------
-  // ⏳ 呼び出し側が `kind` を選ぶ汎用のクールダウン記録。
+  // 📝 ⏳ 呼び出し側が `kind` を選ぶ汎用のクールダウン記録。
   // xp_users.last_xp_at_ms とは分ける: あの列はメッセージ XP 専用の
   // クールダウンであり、独自のクールダウンを持つ報酬（数当てゲーム
   // の XP など）が動かしてはいけない — ゲーム勝利が addXp に
   // `touchCooldown: false` を渡すのと同じ理由
-  // ------------------------------------------------------------
   getCooldownLastAt(
     guildId: string,
     userId: string,
@@ -367,13 +341,11 @@ export class MabusabaStore {
   }
 
   xpRank(guildId: string, userId: string): number | null {
-    // ------------------------------------------------------------
     // 📌 XP レコードがないユーザーには順位がない。旧クエリは
     // サブクエリを COALESCE(xp, 0) で包んでいたが、行自体が無いと
     // スカラーサブクエリ全体が NULL になり（内側の COALESCE は行を
     // 見ない）、`xp > NULL` の件数が0になって未ランクの全員が
     // 1位と表示されていた
-    // ------------------------------------------------------------
     const self = this.getXp(guildId, userId);
     if (!self) return null;
     const row = this.db
@@ -384,9 +356,7 @@ export class MabusabaStore {
     return row ? row.n + 1 : null;
   }
 
-  // ------------------
   // 🎁 レベル報酬
-  // ------------------
 
   getLevelRewards(guildId: string): LevelRewardRow[] {
     return this.db
@@ -411,9 +381,7 @@ export class MabusabaStore {
       .run(guildId, level);
   }
 
-  // ------------------
   // ⚠️ 警告
-  // ------------------
 
   addWarn(
     guildId: string,
@@ -447,9 +415,7 @@ export class MabusabaStore {
     return row.n;
   }
 
-  // ---------------------
   // 🛡️ モデレーションログ
-  // ---------------------
 
   getModLog(guildId: string): string | null {
     const row = this.db
@@ -471,9 +437,7 @@ export class MabusabaStore {
     this.db.prepare("DELETE FROM mod_log WHERE guild_id = ?").run(guildId);
   }
 
-  // ------------------
   // 🗳️ 投票
-  // ------------------
 
   createPoll(poll: Omit<PollRow, "closed">): void {
     this.db
@@ -545,9 +509,7 @@ export class MabusabaStore {
     return row.n;
   }
 
-  // ------------------
   // 📣 募集
-  // ------------------
 
   createRecruit(recruit: Omit<RecruitRow, "closed">): void {
     this.db
@@ -609,9 +571,7 @@ export class MabusabaStore {
     return rows.map((r) => r.user_id);
   }
 
-  // ------------------
-  // ⏰ タイマー
-  // ------------------
+  // 🕐 ⏰ タイマー
 
   createTimer(timer: TimerRow): void {
     this.db
@@ -650,9 +610,7 @@ export class MabusabaStore {
     this.db.prepare("DELETE FROM timers WHERE id = ?").run(id);
   }
 
-  // ------------------
   // 🔚 終了処理
-  // ------------------
   close(): void {
     this.db.close();
   }

@@ -1,6 +1,4 @@
-// ------------------------------------------
-// discord.js adapter for the READY watchdog.
-// ------------------------------------------
+// 🤖 discord.js adapter for the READY watchdog.
 import type { Client } from "discord.js";
 import {
   NOT_READY_LIMIT_MS,
@@ -9,10 +7,8 @@ import {
 } from "../domain/watchdog.js";
 import { logger } from "../platform/logger.js";
 
-// ------------------------------------------------------------
 // 🚨 停滞を検知したらログを残してプロセスを終了する（pm2 が再起動する）。
 // 戻り値は停止関数（終了処理・テスト用）
-// ------------------------------------------------------------
 export function attachReadyWatchdog(
   client: Client,
   options: {

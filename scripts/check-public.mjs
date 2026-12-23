@@ -1,10 +1,8 @@
 #!/usr/bin/env node
-// ------------------------------------------------------------
-// Public-ready scan: secrets and personal infrastructure must not be
+// 📌 Public-ready scan: secrets and personal infrastructure must not be
 // committed. Snowflake-looking literals are allowed only under
 // tests/fixtures/ (and must be clearly fake there); everything else is
 // scanned everywhere, fixtures included.
-// ------------------------------------------------------------
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";

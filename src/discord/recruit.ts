@@ -1,6 +1,4 @@
-// ============================================
 // 📣 募集（参加/不参加ボタン・満員・自動締切）
-// ============================================
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -24,10 +22,8 @@ import {
   relativeTimestamp,
 } from "../domain/util.js";
 
-// ---------------------------------------------------------
 // 📋 募集の表示
 // 📋 募集状況の埋め込み（開始時刻・定員・参加者一覧・状態）
-// ---------------------------------------------------------
 export function recruitEmbed(
   recruit: RecruitRow,
   members: string[],
@@ -56,9 +52,7 @@ export function recruitEmbed(
   );
 }
 
-// ------------------------------------------
 // 🔘 参加/不参加ボタンの行（締切後は無効化）
-// ------------------------------------------
 export function recruitButtons(
   recruit: RecruitRow,
   closed: boolean,
@@ -77,11 +71,9 @@ export function recruitButtons(
   );
 }
 
-// ------------------------------------------------------------
-// ⏰ 締め切りとスケジュール
+// 🕐 ⏰ 締め切りとスケジュール
 // 🔒 募集を締め切る: SQLite で締切済みにし、メッセージを最終状態と
 // 無効化したボタンに更新する
-// ------------------------------------------------------------
 export async function closeRecruit(
   client: Client,
   store: MabusabaStore,
@@ -92,10 +84,8 @@ export async function closeRecruit(
   const channel = await client.channels
     .fetch(recruit.channel_id)
     .catch(() => null);
-  // ------------------------------------------------------------
   // 📌 投票と同じく、作成はスレッド・お知らせチャンネルでもできる
   // ため、締切側も送信可能なテキストチャンネル全般を受け付ける
-  // ------------------------------------------------------------
   if (!channel || !channel.isTextBased() || !channel.isSendable()) return;
   const message = await channel.messages
     .fetch(recruit.message_id)
@@ -111,17 +101,13 @@ export async function closeRecruit(
 
 const recruitTimers = new Map<string, NodeJS.Timeout>();
 
-// ------------------------------------------------------------
-// ⏱️ Node の setTimeout は 2^31-1 ミリ秒（約24.8日）を超える遅延を
+// 📌 ⏱️ Node の setTimeout は 2^31-1 ミリ秒（約24.8日）を超える遅延を
 // 表現できない（警告を出して1ミリ秒で発火する）。募集の開始時刻に
 // 上限はない（来月の日付など）ため、長い遅延は分割して張る —
 // 上限で目覚めて残りを張り直し、即座に締め切ってしまわない
-// ------------------------------------------------------------
 const MAX_TIMEOUT_MS = 2_147_483_647;
 
-// ------------------------------------------------------------
-// ⏰ 締切のスケジュール（開始時刻を過ぎていれば即座に締め切る）
-// ------------------------------------------------------------
+// 🕐 ⏰ 締切のスケジュール（開始時刻を過ぎていれば即座に締め切る）
 export function scheduleRecruitClose(
   client: Client,
   store: MabusabaStore,
@@ -146,17 +132,13 @@ export function scheduleRecruitClose(
   recruitTimers.set(recruit.id, timer);
 }
 
-// -------------------------------------------------
 // 🔄 起動時に未締切の募集をすべて再スケジュールする
-// -------------------------------------------------
 export function rescheduleRecruits(client: Client, store: MabusabaStore): void {
   for (const recruit of store.listOpenRecruits())
     scheduleRecruitClose(client, store, recruit);
 }
 
-// -----------------------
-// ⌨️ コマンドとボタン処理
-// -----------------------
+// 🤖 ⌨️ コマンドとボタン処理
 export async function handleRecruitCommand(
   interaction: ChatInputCommandInteraction,
   client: Client,
@@ -172,9 +154,7 @@ export async function handleRecruitCommand(
     );
     return;
   }
-  // ------------------------------------------------------------
   // 📌 create — title、members、time（必須）が description（任意）より前に来る
-  // ------------------------------------------------------------
   const title = interaction.options.getString("title", true).trim();
   const maxMembers = interaction.options.getInteger("members", true);
   const timeInput = interaction.options.getString("time", true);
@@ -219,9 +199,7 @@ export async function handleRecruitCommand(
   );
 }
 
-// ---------------------
 // 🔘 参加・不参加ボタン
-// ---------------------
 export async function handleRecruitButton(
   interaction: ButtonInteraction,
   store: MabusabaStore,
