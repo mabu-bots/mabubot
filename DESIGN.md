@@ -2,7 +2,7 @@
 
 ## 位置づけ
 
-単体で動く Discord Bot（TypeScript + discord.js v14、Node 24、SQLite は
+単体で動く Discord Bot（TypeScript + discord.js v14、Node.js 22.13.0 以上 27 未満、SQLite は
 `node:sqlite`）。v2.0.0 で層分離・設定検証・安全な既定値を導入した。
 振る舞い（コマンド定義・日本語文言・閾値・保存形式）は旧版と一致させ、
 差分は [docs/parity.md](docs/parity.md) に明記する。

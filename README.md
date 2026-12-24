@@ -2,7 +2,7 @@
 
 Discord bot: welcome messages, auto-roles, levels/XP, mini-games, moderation, polls, recruitment and timers.
 
-TypeScript + discord.js v14 / Node 24 / SQLite（`node:sqlite`、ネイティブ依存なし）の単体 Discord Bot です。他の Bot とは接続しません。
+TypeScript + discord.js v14 / Node.js 22.13.0 以上 27 未満（`node:sqlite` がフラグなしで使える下限。開発時の固定版は `.node-version`）/ SQLite（`node:sqlite`、ネイティブ依存なし）の単体 Discord Bot です。他の Bot とは接続しません。
 
 ## できること
 

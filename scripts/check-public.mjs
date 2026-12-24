@@ -2,7 +2,8 @@
 // 📌 Public-ready scan: secrets and personal infrastructure must not be
 // committed. Snowflake-looking literals are allowed only under
 // tests/fixtures/ (and must be clearly fake there); everything else is
-// scanned everywhere, fixtures included.
+// scanned everywhere, fixtures included. Detected values are never
+// printed (the CI log must not become a second leak).
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,7 +57,7 @@ for (const file of walk(root)) {
   for (const rule of RULES) {
     if (rule.skipFixtures && inFixtures) continue;
     const match = text.match(rule.pattern);
-    if (match) problems.push(`${rel}: ${rule.name}: ${match[0].slice(0, 40)}`);
+    if (match) problems.push(`${rel.split(sep).join("/")}: ${rule.name}`);
   }
 }
 
