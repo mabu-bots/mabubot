@@ -4,6 +4,8 @@
 
 ### 修正
 
+- ドキュメントを英日二本立てにした: `README.md`（英語）/ `README.ja.md`（日本語）、`CONTRIBUTING.ja.md`、`SECURITY.ja.md` を追加し、各冒頭に言語切替リンクを付けた。あわせて README の `private: true` の説明を実態へ是正した
+
 - CI: Node 22 / 24 / 26（Ubuntu）と Node 24（Windows）のマトリクスで検証するよう変更。
 - `engines.node` を実態に合わせて `>=22 <27` から `>=22.13.0 <27` へ是正（`node:sqlite` がフラグなしで使えるのは Node 22.13.0 からのため）。README / DESIGN の Node 版表記も追随。
 - テスト実行をシェルの glob から再帰走査スクリプトへ変更し、サブディレクトリ配下のテストも全件実行・0 件なら失敗する形にした（Windows でも動く）。ビルド前に `dist/` を消し、削除・改名された旧成果物が残って実行される抜け穴を塞いだ。

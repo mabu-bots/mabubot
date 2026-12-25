@@ -1,73 +1,107 @@
-# mabubot（まぶさばボット）
+# mabubot
 
-Discord bot: welcome messages, auto-roles, levels/XP, mini-games, moderation, polls, recruitment and timers.
+[English](README.md) | [日本語](README.ja.md)
 
-TypeScript + discord.js v14 / Node.js 22.13.0 以上 27 未満（`node:sqlite` がフラグなしで使える下限。開発時の固定版は `.node-version`）/ SQLite（`node:sqlite`、ネイティブ依存なし）の単体 Discord Bot です。他の Bot とは接続しません。
+Discord bot: welcome messages, auto-roles, levels/XP, mini-games, moderation,
+polls, recruitment and timers.
 
-## できること
+A standalone Discord bot built with TypeScript + discord.js v14 /
+Node.js >= 22.13.0 and < 27 (the lower bound where `node:sqlite` works
+without a flag; the pinned development version is in `.node-version`) /
+SQLite (`node:sqlite`, no native dependencies). It does not connect to other
+bots. The bot's user-facing messages are in Japanese.
 
-- 歓迎メッセージ・自動役職（参加時、ギルドごとに最大10件）
-- レベル・経験値（メッセージXP 15〜25、60秒クールダウン、報酬ロール）
-- ミニゲーム（じゃんけん・コイントス・スロット・数当て、勝利でXP）
-- モデレーション（警告・タイムアウト・キック・BAN・一括削除・ログ、連投の自動タイムアウト）※要 opt-in
-- ボタン投票・募集（自動締切つき）・タイマー（再起動後も再スケジュール）
-- プレゼンス・サイクル（1分ごとに経過時間と現在時刻を交互表示）
+## Features
 
-コマンド: `/welcome` `/autorole` `/rank` `/leaderboard` `/level` `/game` `/mod` `/poll` `/recruit` `/timer` `/watching` `/ping` `/help`（13件）。各コマンドの詳細は `/help` と [docs/parity.md](docs/parity.md) を参照してください。返信は原則として実行者にだけ見える埋め込みです。
+- Welcome messages and auto-roles (on join, up to 10 per guild)
+- Levels and XP (15-25 XP per message, 60-second cooldown, reward roles)
+- Mini-games (rock-paper-scissors, coin toss, slots, number guessing;
+  XP for winning)
+- Moderation (warn, timeout, kick, ban, bulk delete, logs, automatic
+  timeout for spam) — opt-in required
+- Button polls, recruitment posts (with automatic closing), and timers
+  (rescheduled after restarts)
+- Presence cycle (alternating uptime and current time every minute)
 
-## クイックスタート
+Commands: `/welcome` `/autorole` `/rank` `/leaderboard` `/level` `/game`
+`/mod` `/poll` `/recruit` `/timer` `/watching` `/ping` `/help` (13 in total).
+See `/help` and [docs/parity.md](docs/parity.md) for details of each command.
+Replies are ephemeral embeds by default.
+
+## Quick start
 
 ```bash
 npm ci
 npm run build
-cp .env.example .env   # DISCORD_TOKEN / DISCORD_APPLICATION_ID 等を設定
+cp .env.example .env   # set DISCORD_TOKEN / DISCORD_APPLICATION_ID etc.
 set -a; source .env; set +a
-npm run sync:commands  # スラッシュコマンドを上書き同期（初回・変更時）
+npm run sync:commands  # overwrite-sync slash commands (first time / on change)
 npm start
 ```
 
-`.env` は自動では読み込まれません（dotenv 非依存）。上記のように export するか、`deploy/` のテンプレート（pm2 / systemd）を使ってください。トークンが無い状態で `npm start` すると、設定エラーを表示して何も送信せず終了します。
+`.env` is not loaded automatically (no dotenv dependency). Export it as
+above, or use the templates in `deploy/` (pm2 / systemd). Running
+`npm start` without a token prints a configuration error and exits without
+sending anything.
 
-コマンド同期は `sync:commands` だけが行い、Bot 起動時には行いません（全置換 PUT＋検証）。古いコマンドの全削除は `npm run clear:commands` です。
+Command sync is performed only by `sync:commands`, not at bot startup
+(full-replacement PUT plus verification). To delete all old commands, use
+`npm run clear:commands`.
 
-## 環境変数
+## Environment variables
 
-| 変数 | 必須 | 説明 |
-| --- | --- | --- |
-| `DISCORD_TOKEN` | ○ | Discord Bot のトークン |
-| `DISCORD_APPLICATION_ID` | △ | アプリケーション ID。コマンド同期・削除に必須、起動時は不要 |
-| `DATA_DIR` | ― | SQLite の保存先。既定 `./data`（`data/mabusaba.db`） |
-| `LOG_LEVEL` | ― | `debug`/`info`/`warn`/`error`。既定 `info` |
-| `ENABLE_GUILD_MEMBERS_INTENT` | ― | 特権インテント opt-in。歓迎・自動役職に必要。既定 `false` |
-| `ENABLE_MESSAGE_CONTENT_INTENT` | ― | 特権インテント opt-in。同一内容連投の検知に必要。既定 `false` |
-| `MODERATION_ENABLED` | ― | `/mod` と自動タイムアウトの opt-in。既定 `false` |
-| `WATCHING_TEXT` | ― | プレゼンスのカスタム文言（保存値が優先） |
-| `EMBED_FOOTER_TEXT` | ― | 埋め込みフッター。既定 `✨ まぶさば` |
-| `DISCORD_GUILD_ID / DISCORD_GUILD_IDS` | ― | `clear:commands` でギルドコマンドも消す場合（カンマ区切り） |
+| Variable                               | Required | Description                                                                             |
+| -------------------------------------- | -------- | --------------------------------------------------------------------------------------- |
+| `DISCORD_TOKEN`                        | Yes      | Discord bot token                                                                       |
+| `DISCORD_APPLICATION_ID`               | Partial  | Application ID. Required for command sync/deletion, not at startup                      |
+| `DATA_DIR`                             | No       | SQLite directory. Default `./data` (`data/mabusaba.db`)                                 |
+| `LOG_LEVEL`                            | No       | `debug`/`info`/`warn`/`error`. Default `info`                                           |
+| `ENABLE_GUILD_MEMBERS_INTENT`          | No       | Privileged intent opt-in. Needed for welcome/auto-roles. Default `false`                |
+| `ENABLE_MESSAGE_CONTENT_INTENT`        | No       | Privileged intent opt-in. Needed to detect repeated identical messages. Default `false` |
+| `MODERATION_ENABLED`                   | No       | Opt-in for `/mod` and automatic timeouts. Default `false`                               |
+| `WATCHING_TEXT`                        | No       | Custom presence text (stored value wins)                                                |
+| `EMBED_FOOTER_TEXT`                    | No       | Embed footer. Default `✨ まぶさば`                                                     |
+| `DISCORD_GUILD_ID / DISCORD_GUILD_IDS` | No       | For also clearing guild commands with `clear:commands` (comma separated)                |
 
-未知の変数名（上記プレフィックス付き）はタイプミスとして起動時にエラーになります。設定の検証は `src/config/env.ts` に集約されています。
+Unknown variable names (with the above prefixes) are treated as typos and
+cause a startup error. Configuration validation is centralized in
+`src/config/env.ts`.
 
-## 必要な Discord 設定
+## Discord setup
 
-1. [Discord Developer Portal](https://discord.com/developers/applications) でアプリケーションと Bot を作成します。
-2. インテント:
-- `Guilds`、`GuildMessages`（常時）
-- **Server Members Intent**（特権）: `ENABLE_GUILD_MEMBERS_INTENT=true` のときだけ要求。歓迎・自動役職に必要
-- **Message Content Intent**（特権）: `ENABLE_MESSAGE_CONTENT_INTENT=true` のときだけ要求。同一内容の連投検知に必要（メッセージXP自体は本文なしでも付与されます）
-- `GuildModeration`: `MODERATION_ENABLED=true` のときだけ要求
+1. Create an application and a bot in the
+   [Discord Developer Portal](https://discord.com/developers/applications).
+2. Intents:
+   - `Guilds`, `GuildMessages` (always)
+   - **Server Members Intent** (privileged): only requested when
+     `ENABLE_GUILD_MEMBERS_INTENT=true`. Needed for welcome/auto-roles
+   - **Message Content Intent** (privileged): only requested when
+     `ENABLE_MESSAGE_CONTENT_INTENT=true`. Needed to detect repeated
+     identical messages (message XP itself is granted without bodies)
+   - `GuildModeration`: only requested when `MODERATION_ENABLED=true`
 
-特権インテントを使う場合は Discord Developer Portal の Bot 設定でも有効化してください。
-3. Bot の権限: チャンネルを見る／メッセージを送信する／埋め込みリンク／ロールの管理（自動役職・報酬ロール）／メンバーをモデレート・キック・BAN／メッセージの管理（モデレーションを使う場合）。自動付与できるのは Bot の最上位ロールより下のロールだけです。
+   If you use privileged intents, also enable them in the bot settings in
+   the Discord Developer Portal.
 
-## データ
+3. Bot permissions: View Channel / Send Messages / Embed Links /
+   Manage Roles (auto-roles and reward roles) / Moderate, Kick and Ban
+   Members / Manage Messages (when using moderation). Only roles below the
+   bot's highest role can be assigned automatically.
 
-状態は SQLite ファイル1つ（`data/mabusaba.db`）に保存され、再起動しても残ります。投票・募集・タイマーは起動時に再スケジュールされます（期限切れは即時処理）。
+## Data
 
-## 旧バージョンからの移行
+State is stored in a single SQLite file (`data/mabusaba.db`) and survives
+restarts. Polls, recruitment posts, and timers are rescheduled at startup
+(expired ones are processed immediately).
 
-旧バージョンの DB（`data/mabusaba.db`）は変換なしでそのまま開けます（スキーマ同一をテストで検証）。旧 env 名はすべてそのまま使えます。
+## Migrating from the previous version
 
-ただし安全な既定値のため、**従来どおり動かすには次の3つを新たに設定してください**:
+The previous version's DB (`data/mabusaba.db`) opens as-is without
+conversion (identical schema, verified by tests). All old environment
+variable names work unchanged.
+
+However, because of the safe defaults, **set these three new variables to
+keep the previous behavior**:
 
 ```ini
 ENABLE_GUILD_MEMBERS_INTENT=true
@@ -75,21 +109,38 @@ ENABLE_MESSAGE_CONTENT_INTENT=true
 MODERATION_ENABLED=true
 ```
 
-未設定の場合、歓迎・自動役職は発火せず、`/mod` は「無効です」と返し、自動タイムアウトも動きません（起動時に警告ログが出ます）。また旧版にあった `GuildVoiceStates` インテントは、使う機能がないため削除しました。
+If they are unset, welcome/auto-roles do not fire, `/mod` replies that it is
+disabled, and automatic timeouts do not run (a warning is logged at
+startup). The `GuildVoiceStates` intent from the previous version was also
+removed, as no feature uses it.
 
-## 開発
+## Development
 
 ```bash
 npm ci
 npm run typecheck
 npm run build
-npm test          # ビルド＋全テスト（パリティ検証含む）
-npm run check     # 層境界＋公開スキャン
+npm test          # build + all tests (including parity checks)
+npm run check     # layer boundaries + public scan
 npm run format:check
 ```
 
-構成は `src/config`（env 検証）/ `src/domain`（純粋ロジック、discord.js 非依存）/ `src/platform`（SQLite・ロガー）/ `src/discord`（discord.js アダプタ）/ `src/tools`（コマンド同期・削除）/ `src/index.ts`（合成ルート）です。詳細は [DESIGN.md](DESIGN.md)、旧版との対応は [docs/parity.md](docs/parity.md) を参照してください。
+Layout: `src/config` (env validation) / `src/domain` (pure logic, no
+discord.js dependency) / `src/platform` (SQLite, logger) / `src/discord`
+(discord.js adapter) / `src/tools` (command sync/deletion) / `src/index.ts`
+(composition root). See [DESIGN.md](DESIGN.md) for details and
+[docs/parity.md](docs/parity.md) for the correspondence with the previous
+version.
+
+## Related documents
+
+- Design: [DESIGN.md](DESIGN.md)
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
+- Parity notes: [docs/parity.md](docs/parity.md)
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Security: [SECURITY.md](SECURITY.md)
 
 ## License
 
-MIT — [LICENSE](LICENSE) を参照。`package.json` の `private: true` は公開判断までの措置です。
+MIT — see [LICENSE](LICENSE). `"private": true` in `package.json` is there
+to prevent accidental publishing to npm.
