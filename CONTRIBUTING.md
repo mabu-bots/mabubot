@@ -34,6 +34,28 @@ npm run format:check
   CHANGELOG section exists. Release notes come from that section and state
   whether the version is deployed / verified on real devices.
 
+## Dependency updates
+
+- `package-lock.json` is committed and is the single source of truth.
+  Install with `npm ci` only; CI and deployment never use `npm install`,
+  so the installed tree always matches the lockfile.
+- Dependabot checks npm and GitHub Actions weekly. Minor and patch
+  updates are grouped into one pull request; major updates arrive as
+  separate pull requests and need a manual review of breaking changes.
+- CI runs `npm run audit` (`npm audit --audit-level=high`) against the
+  lockfile after `npm ci`. A high or critical advisory fails CI.
+- To update manually: create a branch, run `npm update` (or edit
+  `package.json` for a major update), then `npm ci`, the test suite,
+  and `npm run audit`. Record the change under `## [Unreleased]` in
+  `CHANGELOG.md`.
+- If an advisory has no fixed version yet, do not silence the audit
+  globally. Record the advisory ID, the reason, and the check date in
+  the issue or pull request, and re-check it at the next weekly update.
+- Rollback: revert the update commit so both `package.json` and
+  `package-lock.json` return to the previous state, run `npm ci`, and
+  re-run the tests. Redeploying or restarting production is a separate
+  step that needs explicit approval.
+
 ## Issues and pull requests
 
 - Create one issue per small topic. Split large work into small topics,

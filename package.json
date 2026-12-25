@@ -25,7 +25,8 @@
     "start": "node dist/src/index.js",
     "sync:commands": "tsx src/tools/sync-commands.ts",
     "test": "npm run build && node scripts/run-tests.mjs",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "audit": "npm audit --audit-level=high"
   },
   "type": "module",
   "version": "2.0.0",

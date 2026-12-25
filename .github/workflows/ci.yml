@@ -40,3 +40,19 @@ jobs:
       - run: npm run typecheck
       - run: npm run check
       - run: npm test
+
+  audit:
+    name: dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # 🔐 ロックファイルの依存を実際に監査し、high以上で失敗
+      - run: npm run audit

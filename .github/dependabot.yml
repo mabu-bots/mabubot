@@ -1,27 +1,31 @@
-# ⚙️ 1. 全体設定
+# 📌 Dependabot（週次、minor/patchはグループ化、majorは個別PR）
 version: 2
 updates:
-  # 📌 2. npmの更新
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 3
+      time: "09:00"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 5
     groups:
       minor-and-patch:
         update-types:
           - minor
           - patch
-
-  # 📌 3. GitHub Actionsの更新
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 3
+      time: "09:00"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 5
     groups:
       actions:
         patterns:
           - "*"
+        update-types:
+          - minor
+          - patch
