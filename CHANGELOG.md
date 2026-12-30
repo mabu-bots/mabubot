@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `.gitignore` を補完した（`.env.*` を対象にし `.env.example` のみ例外として残す形へそろえ、`.DS_Store` も追加。`.env.local` 等の環境ファイルが誤って追跡されないようにする）
+
 - 依存関係の安定化機構を追加: CIで `npm run audit`（`npm audit --audit-level=high`）によりロックファイルの依存を監査し、Dependabotは週次でminor/patchをグループ化・majorは個別PRとし、更新・戻し手順をCONTRIBUTINGへ明記した
 
 - イシューフォーム・PRテンプレートの表記を英日併記の統一形へそろえた。あわせて空イシューを無効化した（リポジトリ固有項目は保持）
