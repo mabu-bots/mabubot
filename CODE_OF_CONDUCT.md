@@ -1,85 +1,85 @@
+# Contributor Covenant 行動規範
 
-# Contributor Covenant Code of Conduct
+[English](CODE_OF_CONDUCT.en.md) | [日本語](CODE_OF_CONDUCT.md)
 
-## Our Pledge
+## 私たちの誓い
 
-We as members, contributors, and leaders pledge to make participation in our community a harassment-free experience for everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, caste, color, religion, or sexual identity and orientation.
+私たちメンバー、貢献者、リーダーは、年齢、体格、目に見える・見えない障害、民族性、性徴、性自認と性表現、経験の程度、教育、社会経済的地位、国籍、外見、人種、カースト、肌の色、宗教、性的アイデンティティや指向にかかわらず、誰もがハラスメントのない形でコミュニティへ参加できるようにすることを誓います。
 
-We pledge to act and interact in ways that contribute to an open, welcoming, diverse, inclusive, and healthy community.
+私たちは、開かれた、歓迎的で、多様性があり、包摂的で、健全なコミュニティに資する形で行動し、関わり合うことを誓います。
 
-## Our Standards
+## 私たちの基準
 
-Examples of behavior that contributes to a positive environment for our community include:
+コミュニティにとって前向きな環境づくりに資する行動の例:
 
-* Demonstrating empathy and kindness toward other people
-* Being respectful of differing opinions, viewpoints, and experiences
-* Giving and gracefully accepting constructive feedback
-* Accepting responsibility and apologizing to those affected by our mistakes, and learning from the experience
-* Focusing on what is best not just for us as individuals, but for the overall community
+- 他の人々への共感と優しさを示すこと
+- 異なる意見、視点、経験を尊重すること
+- 建設的なフィードバックをし、それを素直に受け取ること
+- 自分たちの過ちの影響を受けた人々へ責任を取り謝罪し、その経験から学ぶこと
+- 個人としてだけでなく、コミュニティ全体にとって何が最善かに焦点を当てること
 
-Examples of unacceptable behavior include:
+受け入れられない行動の例:
 
-* The use of sexualized language or imagery, and sexual attention or advances of any kind
-* Trolling, insulting or derogatory comments, and personal or political attacks
-* Public or private harassment
-* Publishing others' private information, such as a physical or email address, without their explicit permission
-* Other conduct which could reasonably be considered inappropriate in a professional setting
+- 性的な言葉や画像の使用、あらゆる形の性的な注目や言い寄り
+- 荒らし、侮辱的・軽蔑的なコメント、個人や政治への攻撃
+- 公的・私的なハラスメント
+- 明示的な許可なく、住所やメールアドレスなど他者の私的情報を公開すること
+- 職業的な場において不適切と合理的に考えられるその他の行為
 
-## Enforcement Responsibilities
+## 執行の責任
 
-Community leaders are responsible for clarifying and enforcing our standards of acceptable behavior and will take appropriate and fair corrective action in response to any behavior that they deem inappropriate, threatening, offensive, or harmful.
+コミュニティリーダーは、受け入れ可能な行動の基準を明確にし執行する責任を負い、不適切、脅迫的、攻撃的、または有害と判断した行動に対して、適切で公正な是正措置を取ります。
 
-Community leaders have the right and responsibility to remove, edit, or reject comments, commits, code, wiki edits, issues, and other contributions that are not aligned to this Code of Conduct, and will communicate reasons for moderation decisions when appropriate.
+コミュニティリーダーは、本行動規範に沿わないコメント、コミット、コード、Wiki編集、イシュー、その他の貢献を削除、編集、却下する権利と責任を持ち、適切な場合にはモデレーション判断の理由を伝えます。
 
-## Scope
+## 適用範囲
 
-This Code of Conduct applies within all community spaces, and also applies when an individual is officially representing the community in public spaces. Examples of representing our community include using an official e-mail address, posting via an official social media account, or acting as an appointed representative at an online or offline event.
+本行動規範は、すべてのコミュニティ空間の中で適用され、個人が公的な場で公式にコミュニティを代表する場合にも適用されます。コミュニティを代表する例には、公式メールアドレスの使用、公式ソーシャルメディアアカウントを通じた投稿、オンライン・オフラインのイベントへ任命された代表として行動することが含まれます。
 
-## Enforcement
+## 執行
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement at the repository maintainer via GitHub (@i-mabu). All complaints will be reviewed and investigated promptly and fairly.
+虐待的、ハラスメント的、またはその他受け入れられない行動の事例は、執行を担当するコミュニティリーダーへ、GitHub経由でリポジトリメンテナー（@i-mabu）へ報告できます。すべての苦情は、速やかに、公正に審査・調査されます。
 
-All community leaders are obligated to respect the privacy and security of the reporter of any incident.
+すべてのコミュニティリーダーは、事案の報告者のプライバシーと安全を尊重する義務を負います。
 
-## Enforcement Guidelines
+## 執行ガイドライン
 
-Community leaders will follow these Community Impact Guidelines in determining the consequences for any action they deem in violation of this Code of Conduct:
+コミュニティリーダーは、本行動規範に違反したと判断した行動の結果を決める際、次のコミュニティ影響ガイドラインに従います。
 
-### 1. Correction
+### 1. 是正
 
-**Community Impact**: Use of inappropriate language or other behavior deemed unprofessional or unwelcome in the community.
+**コミュニティへの影響**: コミュニティにおいて職業的でない、または歓迎されないとみなされる不適切な言葉やその他の行動の使用。
 
-**Consequence**: A private, written warning from community leaders, providing clarity around the nature of the violation and an explanation of why the behavior was inappropriate. A public apology may be requested.
+**結果**: コミュニティリーダーからの、私的で書面による警告。違反の性質を明確にし、その行動がなぜ不適切だったかを説明します。公的な謝罪を求める場合があります。
 
-### 2. Warning
+### 2. 警告
 
-**Community Impact**: A violation through a single incident or series of actions.
+**コミュニティへの影響**: 一つの事案、または一連の行動による違反。
 
-**Consequence**: A warning with consequences for continued behavior. No interaction with the people involved, including unsolicited interaction with those enforcing the Code of Conduct, for a specified period of time. This includes avoiding interactions in community spaces as well as external channels like social media. Violating these terms may lead to a temporary or permanent ban.
+**結果**: 継続した行動に対する結果を伴う警告。指定された期間、関係者とのやり取りはできません。これには、コミュニティ空間でのやり取りの回避も、ソーシャルメディアのような外部チャンネルでのやり取りの回避も含まれます。これらの条件への違反は、一時的または恒久的な禁止につながる場合があります。
 
-### 3. Temporary Ban
+### 3. 一時的な禁止
 
-**Community Impact**: A serious violation of community standards, including sustained inappropriate behavior.
+**コミュニティへの影響**: 持続的な不適切行動を含む、コミュニティ基準の重大な違反。
 
-**Consequence**: A temporary ban from any sort of interaction or public communication with the community for a specified period of time. No public or private interaction with the people involved, including unsolicited interaction with those enforcing the Code of Conduct, is allowed during this period. Violating these terms may lead to a permanent ban.
+**結果**: 指定された期間、コミュニティとのあらゆる形のやり取りや公的なコミュニケーションの一時的な禁止。この期間、関係者との公的・私的なやり取りは一切認められません。これには、本行動規範を執行する者との一方的なやり取りも含まれます。これらの条件への違反は、恒久的な禁止につながる場合があります。
 
-### 4. Permanent Ban
+### 4. 恒久的な禁止
 
-**Community Impact**: Demonstrating a pattern of violation of community standards, including sustained inappropriate behavior, harassment of an individual, or aggression toward or disparagement of classes of individuals.
+**コミュニティへの影響**: 持続的な不適切行動、個人へのハラスメント、個人の集団への攻撃や軽蔑を含む、コミュニティ基準への違反のパターンを示すこと。
 
-**Consequence**: A permanent ban from any sort of public interaction within the community.
+**結果**: コミュニティ内でのあらゆる形の公的なやり取りの恒久的な禁止。
 
-## Attribution
+## 出典
 
-This Code of Conduct is adapted from the [Contributor Covenant][homepage], version 2.1, available at [https://www.contributor-covenant.org/version/2/1/code_of_conduct.html][v2.1].
+本行動規範は、[Contributor Covenant][homepage] バージョン2.1（[https://www.contributor-covenant.org/version/2/1/code_of_conduct.html][v2.1]）を基にしています。
 
-Community Impact Guidelines were inspired by [Mozilla's code of conduct enforcement ladder][Mozilla CoC].
+コミュニティ影響ガイドラインは、[Mozillaの行動規範執行ラダー][Mozilla CoC]に着想を得ています。
 
-For answers to common questions about this code of conduct, see the FAQ at [https://www.contributor-covenant.org/faq][FAQ]. Translations are available at [https://www.contributor-covenant.org/translations][translations].
+本行動規範に関するよくある質問への回答は、[https://www.contributor-covenant.org/faq][FAQ] のFAQをご覧ください。翻訳は [https://www.contributor-covenant.org/translations][translations] で入手できます。
 
 [homepage]: https://www.contributor-covenant.org
 [v2.1]: https://www.contributor-covenant.org/version/2/1/code_of_conduct.html
 [Mozilla CoC]: https://github.com/mozilla/diversity
 [FAQ]: https://www.contributor-covenant.org/faq
 [translations]: https://www.contributor-covenant.org/translations
-

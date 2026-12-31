@@ -1,17 +1,17 @@
-# Security Policy
+# セキュリティポリシー
 
-[English](SECURITY.md) | [日本語](SECURITY.ja.md)
+[English](SECURITY.en.md) | [日本語](SECURITY.md)
 
-## Reporting a vulnerability
+## 脆弱性の報告
 
-Please report security issues privately to the repository maintainer
-(e.g. via GitHub's private vulnerability reporting if enabled) instead
-of opening a public issue. Do not include real bot tokens or user data
-in reports.
+セキュリティの問題は、公開 Issue ではなくリポジトリのメンテナーへ
+非公開で報告してください（有効化されていれば GitHub の非公開脆弱性報告を
+利用）。報告に実際の Bot トークンやユーザーデータを含めないでください。
 
-## Handling secrets
+## 秘密情報の取り扱い
 
-- The Discord token lives only in `.env` (git-ignored) or the process
-  environment. Never commit it, and rotate it immediately if it leaks.
-- `npm run check` scans the tree for token-shaped strings, webhook
-  URLs, invite URLs and other personal infrastructure before release.
+- Discord トークンは `.env`（gitignore 済み）かプロセス環境変数だけに
+  置くこと。コミットせず、漏れた場合はすぐにローテーションすること。
+- `npm run check` はリリース前に、トークン形式の文字列、Webhook URL、
+  招待 URL、その他の個人インフラ情報がツリーに混入していないか
+  スキャンする。

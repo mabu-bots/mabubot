@@ -1,8 +1,8 @@
-# Contributing
+# コントリビューション
 
-[English](CONTRIBUTING.md) | [日本語](CONTRIBUTING.ja.md)
+[English](CONTRIBUTING.en.md) | [日本語](CONTRIBUTING.md)
 
-## Development
+## 開発
 
 ```bash
 npm ci
@@ -12,68 +12,68 @@ npm run check
 npm run format:check
 ```
 
-## Conventions
+## 規約
 
-- Keep the layer boundaries (`src/config` / `src/domain` /
-  `src/platform` / `src/discord`); `npm run check` enforces them.
-- Behaviour changes need tests. Command definitions and the DB schema
-  are pinned by parity fixtures — if you change them intentionally,
-  update `tests/fixtures/` and `docs/parity.md` in the same change.
-- Commits: English Conventional Commits.
-- Never commit `.env`, tokens, or production data.
+- レイヤー境界（`src/config` / `src/domain` / `src/platform` /
+  `src/discord`）を守ること。`npm run check` が強制する。
+- 挙動の変更にはテストが必要。コマンド定義と DB スキーマはパリティ
+  フィクスチャで固定されているため、意図的に変える場合は同じ変更で
+  `tests/fixtures/` と `docs/parity.md` を更新すること。
+- コミット: 英語の Conventional Commits。
+- `.env`、トークン、本番データをコミットしないこと。
 
-## Versioning
+## バージョン管理
 
-- Semantic Versioning. Tags are GPG-signed and named `vX.Y.Z` only.
-- Record changes under `## [Unreleased]` in `CHANGELOG.md`; on release,
-  rename that section to `## [X.Y.Z] - YYYY-MM-DD`.
-- Keep every version mention (package definition, README, in-app display,
-  tests) in sync with the tag. Never tag a version whose mentions are stale.
-- Releases are created from the tag by `.github/workflows/release.yml`,
-  which verifies that the tag matches the version definition and that the
-  CHANGELOG section exists. Release notes come from that section and state
-  whether the version is deployed / verified on real devices.
+- Semantic Versioningに従う。タグはGPG署名付きで、`vX.Y.Z`形式のみを使う。
+- 変更は `CHANGELOG.md` の `## [Unreleased]` へ記録し、リリース時に
+  その節を `## [X.Y.Z] - YYYY-MM-DD` へ改める。
+- バージョン表記（パッケージ定義、README、表示箇所、テスト）は
+  タグと同時に揃える。表記が古いままタグを打たない。
+- Releaseはタグpushを起点に `.github/workflows/release.yml` が作成し、
+  タグと版表記の一致とCHANGELOG該当節の存在を検証する。Release本文は
+  該当節の転記とし、本番反映・実機確認の状態を明記する。
 
-## Dependency updates
+## 依存関係の更新
 
-- `package-lock.json` is committed and is the single source of truth.
-  Install with `npm ci` only; CI and deployment never use `npm install`,
-  so the installed tree always matches the lockfile.
-- Dependabot checks npm and GitHub Actions weekly. Minor and patch
-  updates are grouped into one pull request; major updates arrive as
-  separate pull requests and need a manual review of breaking changes.
-- CI runs `npm run audit` (`npm audit --audit-level=high`) against the
-  lockfile after `npm ci`. A high or critical advisory fails CI.
-- To update manually: create a branch, run `npm update` (or edit
-  `package.json` for a major update), then `npm ci`, the test suite,
-  and `npm run audit`. Record the change under `## [Unreleased]` in
-  `CHANGELOG.md`.
-- If an advisory has no fixed version yet, do not silence the audit
-  globally. Record the advisory ID, the reason, and the check date in
-  the issue or pull request, and re-check it at the next weekly update.
-- Rollback: revert the update commit so both `package.json` and
-  `package-lock.json` return to the previous state, run `npm ci`, and
-  re-run the tests. Redeploying or restarting production is a separate
-  step that needs explicit approval.
+- `package-lock.json` をコミットし、単一の正とする。インストールは
+  `npm ci` のみを使い、CI・配置では `npm install` を使わないことで、
+  導入される依存が常にロックファイルと一致する形にする。
+- Dependabot が npm と GitHub Actions を週次で確認する。minor/patch
+  更新は1つの PR にグループ化され、major 更新は個別 PR になるため、
+  破壊的変更を手作業で確認すること。
+- CI は `npm ci` の後に `npm run audit`
+  （`npm audit --audit-level=high`）でロックファイルの依存を監査し、
+  high 以上の脆弱性があれば失敗する。
+- 手作業で更新する場合は、ブランチを作成し、`npm update`
+  （major 更新は `package.json` の編集）の後に `npm ci`、テスト、
+  `npm run audit` を実行し、`CHANGELOG.md` の `## [Unreleased]` へ
+  記録すること。
+- 修正版のない脆弱性がある場合は、監査全体を黙らせないこと。
+  脆弱性の ID・理由・確認日をイシューまたは PR へ記録し、次回の
+  週次更新で再確認すること。
+- 戻し手順: 更新コミットを revert して `package.json` と
+  `package-lock.json` の両方を前の状態へ戻し、`npm ci` とテストを
+  再実行すること。本番への再配置・再起動は明示的な承認が要る
+  別手順とする。
 
-## Issues and pull requests
+## イシューとプルリクエスト
 
-- Create one issue per small topic. Split large work into small topics,
-  open an issue for each, and link the child issues from the parent issue,
-  which keeps only the overall picture.
-- As work progresses, add memo comments to the issue at each milestone:
-  progress, decisions and their reasons, verification results, and
-  remaining work. Before closing an issue, comment the outcome (commits,
-  tests/CI, anything unverified) so the issue alone tells the story.
-- Use the issue templates (bug report / feature request / task).
-  Labels: type `bug` / `enhancement` / `task` / `documentation`,
-  priority `priority: high` / `priority: low`,
-  state `blocked` / `needs decision`.
-- Keep pull requests small and scoped to one issue; link it with
-  `Closes #<number>`. Write verification results in the pull request
-  and merge only with CI green.
-- Commit messages are in English
-  [Conventional Commits](https://www.conventionalcommits.org/) format
-  and commits are GPG-signed.
-- Never write secrets or personal information in issues or pull
-  requests; mask them first.
+- イシューは小さい話題ごとに一つ作成してください。大きな作業は
+  小さい話題へ分けてイシューを切り、親イシューには子イシューへの
+  リンクと全体像だけを残してください。
+- 作業の節目ごとに、進捗・判断と理由・検証結果・残件をメモとして
+  イシューへコメントでまとめて追加してください。イシューを閉じる前に
+  結果（コミット、テスト・CI、未確認事項）をコメントし、イシューだけ
+  読めば経緯が追える形にしてください。
+- イシューテンプレート（バグ報告 / 機能要望 / 作業）を使ってください。
+  ラベルは種類 `bug` / `enhancement` / `task` / `documentation`、
+  優先度 `priority: high` / `priority: low`、
+  状態 `blocked` / `needs decision` です。
+- Pull Request は小さく、1イシューの範囲に絞り、`Closes #<番号>` で
+  イシューと連携してください。検証結果を書き、CI が緑のときだけ
+  マージしてください。
+- コミットメッセージは英語の
+  [Conventional Commits](https://www.conventionalcommits.org/) 形式で、
+  コミットには GPG 署名を付けてください。
+- 秘密情報や個人情報をイシュー・Pull Request に書かないでください。
+  伏せてから貼ってください。

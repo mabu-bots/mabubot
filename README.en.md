@@ -25,7 +25,7 @@ bots. The bot's user-facing messages are in Japanese.
 
 Commands: `/welcome` `/autorole` `/rank` `/leaderboard` `/level` `/game`
 `/mod` `/poll` `/recruit` `/timer` `/watching` `/ping` `/help` (13 in total).
-See `/help` and [docs/parity.md](docs/parity.md) for details of each command.
+See `/help` and [docs/parity.md](docs/parity.en.md) for details of each command.
 Replies are ephemeral embeds by default.
 
 ## Quick start
@@ -129,16 +129,16 @@ Layout: `src/config` (env validation) / `src/domain` (pure logic, no
 discord.js dependency) / `src/platform` (SQLite, logger) / `src/discord`
 (discord.js adapter) / `src/tools` (command sync/deletion) / `src/index.ts`
 (composition root). See [DESIGN.md](DESIGN.md) for details and
-[docs/parity.md](docs/parity.md) for the correspondence with the previous
+[docs/parity.md](docs/parity.en.md) for the correspondence with the previous
 version.
 
 ## Related documents
 
 - Design: [DESIGN.md](DESIGN.md)
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
-- Parity notes: [docs/parity.md](docs/parity.md)
-- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
-- Security: [SECURITY.md](SECURITY.md)
+- Parity notes: [docs/parity.md](docs/parity.en.md)
+- Contributing: [CONTRIBUTING.en.md](CONTRIBUTING.en.md)
+- Security: [SECURITY.en.md](SECURITY.en.md)
 
 ## License
 
